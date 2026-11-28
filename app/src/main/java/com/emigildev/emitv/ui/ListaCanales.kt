@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -30,12 +31,16 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.emigildev.emitv.data.CanalEnLista
+import com.emigildev.emitv.data.Guia
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun ListaCanales(
     canales: List<CanalEnLista>,
     actual: CanalEnLista,
+    ahora: Long,
     onElegir: (numero: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -48,10 +53,25 @@ fun ListaCanales(
     val focoActual = remember { FocusRequester() }
     var focoInicialHecho by remember { mutableStateOf(false) }
 
+    // Guía: al pararse sobre un canal, pedir qué están dando (si no lo sabemos ya).
+    // Se espera un ratito por si estás bajando rápido: así no se pide la guía de cada canal que pasa.
+    var enfocado by remember { mutableStateOf<CanalEnLista?>(null) }
+    LaunchedEffect(enfocado) {
+        val canal = enfocado ?: return@LaunchedEffect
+        delay(400)
+        try {
+            Guia.actualizar(canal)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // sin guía para este canal: no pasa nada
+        }
+    }
+
     Column(
         modifier
             .fillMaxHeight()
-            .width(460.dp)
+            .width(520.dp)
             .background(Color.Black.copy(alpha = 0.75f))
             .padding(vertical = 24.dp, horizontal = 16.dp)
     ) {
@@ -64,10 +84,15 @@ fun ListaCanales(
         LazyColumn(state = estadoLista, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             itemsIndexed(canales, key = { _, canal -> canal.numero }) { i, canal ->
                 val esActual = i == indiceActual
+                val programa = Guia.guardada(canal, ahora)?.ahora
                 ListItem(
                     selected = esActual,
                     onClick = { onElegir(canal.numero) },
                     headlineContent = { Text(canal.nombre, maxLines = 1) },
+                    // Debajo del nombre, lo que están dando (si ya lo sabemos)
+                    supportingContent = if (programa != null) {
+                        { Text(programa.titulo, maxLines = 1) }
+                    } else null,
                     leadingContent = {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -82,7 +107,8 @@ fun ListaCanales(
                             )
                         }
                     },
-                    modifier = if (esActual) Modifier.focusRequester(focoActual) else Modifier,
+                    modifier = (if (esActual) Modifier.focusRequester(focoActual) else Modifier)
+                        .onFocusChanged { if (it.isFocused) enfocado = canal },
                 )
                 // Al abrir la lista, poner el foco en el canal actual (una sola vez).
                 if (esActual) {

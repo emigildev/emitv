@@ -55,6 +55,20 @@ data class RespuestaCuenta(
     @SerialName("user_info") val cuenta: InfoCuenta = InfoCuenta(),
 )
 
+// Guía de programación de un canal (lo que viene en "epg_listings").
+@Serializable
+data class ProgramaXtream(
+    val title: String = "",
+    val description: String = "",
+    @SerialName("start_timestamp") val inicio: String? = null,   // segundos desde 1970
+    @SerialName("stop_timestamp") val fin: String? = null,
+)
+
+@Serializable
+data class RespuestaGuia(
+    @SerialName("epg_listings") val programas: List<ProgramaXtream> = emptyList(),
+)
+
 // ---------- Pedidos al servidor ----------
 
 interface XtreamApi {
@@ -85,6 +99,16 @@ interface XtreamApi {
         @Query("password") clave: String,
         @Query("action") accion: String = "get_live_streams",
     ): List<Canal>
+
+    // Lo que dan ahora y lo que sigue en UN canal (los próximos "limite" programas).
+    @GET("player_api.php")
+    suspend fun guiaCorta(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("stream_id") canalId: Int,
+        @Query("limit") limite: Int = 4,
+        @Query("action") accion: String = "get_short_epg",
+    ): RespuestaGuia
 }
 
 // ---------- Punto de acceso para el resto de la app ----------
@@ -149,6 +173,24 @@ object Xtream {
 
     suspend fun todosLosCanales(): List<Canal> =
         api().todosLosCanalesEnVivo(cfg().usuario, cfg().clave)
+
+    /** La programación de un canal, ordenada y sin lo que ya terminó. */
+    suspend fun programacion(canalId: Int): List<Programa> {
+        val ahora = System.currentTimeMillis()
+        return api().guiaCorta(cfg().usuario, cfg().clave, canalId).programas
+            .mapNotNull { p ->
+                val inicio = p.inicio?.toLongOrNull() ?: return@mapNotNull null
+                val fin = p.fin?.toLongOrNull() ?: return@mapNotNull null
+                Programa(
+                    titulo = desdeBase64(p.title),
+                    descripcion = desdeBase64(p.description),
+                    inicio = inicio * 1000,
+                    fin = fin * 1000,
+                )
+            }
+            .filter { it.fin > ahora && it.titulo.isNotBlank() }
+            .sortedBy { it.inicio }
+    }
 
     fun urlEnVivo(canal: Canal): String {
         val c = cfg()

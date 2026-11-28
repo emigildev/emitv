@@ -10,16 +10,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,22 +47,30 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.emigildev.emitv.R
+import com.emigildev.emitv.data.AhoraYDespues
 import com.emigildev.emitv.data.CanalEnLista
+import com.emigildev.emitv.data.Guia
 import com.emigildev.emitv.data.Senal
 import com.emigildev.emitv.data.Xtream
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 // Teclas que cuentan como "OK" según el control.
 private val TECLAS_OK = setOf(
@@ -70,6 +85,10 @@ private const val MS_OK_LARGO = 3000L
 // y cuánto esperar para reintentar cuando fallaron todas.
 private const val MS_ESPERA_SENAL = 12_000L
 private const val MS_REINTENTO = 30_000L
+
+// Cuánto se ve el cartel: normal, y con el detalle del programa (flecha derecha)
+private const val MS_CARTEL = 4000L
+private const val MS_CARTEL_DETALLADO = 10_000L
 
 @Composable
 fun PantallaTv(
@@ -134,6 +153,7 @@ fun Reproductor(
             .setMediaSourceFactory(DefaultMediaSourceFactory(http))
             .setLoadControl(buffer)
             .build()
+            .also { PreferenciasPistas.aplicar(context, it) }   // el idioma y subtítulos elegidos antes
     }
     DisposableEffect(player) {
         onDispose { player.release() }
@@ -152,11 +172,16 @@ fun Reproductor(
     var fallos by remember { mutableIntStateOf(0) }            // sube con cada error del reproductor
     // Mientras se ve YouTube, el reproductor de siempre está apagado y no debe "informar" nada.
     var usandoYoutube by remember { mutableStateOf(false) }
+    // Los audios y subtítulos que trae la señal actual (para el panel "Audio y subtítulos")
+    var pistas by remember { mutableStateOf(Tracks.EMPTY) }
     DisposableEffect(player) {
         val escucha = object : Player.Listener {
             override fun onPlayerError(e: PlaybackException) {
                 error = "${e.errorCodeName}\n${e.cause?.message ?: ""}"
                 fallos++
+            }
+            override fun onTracksChanged(tracks: Tracks) {
+                pistas = tracks
             }
             override fun onPlaybackStateChanged(state: Int) {
                 if (usandoYoutube) return   // el estado lo informa YouTube
@@ -205,6 +230,7 @@ fun Reproductor(
             return@LaunchedEffect
         }
         try {
+            PreferenciasPistas.limpiarElecciones(player)   // lo elegido a mano era para la señal anterior
             player.setMediaSource(crearMediaSource(senales[intento]))
             player.prepare()
             player.playWhenReady = true
@@ -258,13 +284,34 @@ fun Reproductor(
     }
 
     // 5. Mostrar el cartel unos segundos después de cada cambio (y cada vez que se pide con OK).
+    //    Con la flecha derecha (o el botón Info/Guía) se ve "detallado": con la descripción del programa.
     var mostrarCartel by remember { mutableStateOf(true) }
     var pedidoCartel by remember { mutableIntStateOf(0) }
+    var cartelDetallado by remember { mutableStateOf(false) }
     LaunchedEffect(canal, pedidoCartel) {
         mostrarCartel = true
-        delay(3000)
+        delay(if (cartelDetallado) MS_CARTEL_DETALLADO else MS_CARTEL)
         mostrarCartel = false
+        cartelDetallado = false
     }
+
+    // 5b. GUÍA DE PROGRAMACIÓN: pedirla para este canal y actualizar el "ahora" cada 30 segundos.
+    //     (Guia guarda lo que ya pidió: solo vuelve a preguntar al proveedor cuando hace falta.)
+    var reloj by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(canal) {
+        while (true) {
+            try {
+                Guia.actualizar(canal)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Sin guía no pasa nada: el cartel se muestra sin programa
+            }
+            reloj = System.currentTimeMillis()
+            delay(30_000)
+        }
+    }
+    val guia = Guia.guardada(canal, reloj)
 
     // 6. Marcar número de canal: se juntan los dígitos y, tras una pausa, se cambia.
     var digitos by remember { mutableStateOf("") }
@@ -285,6 +332,13 @@ fun Reproductor(
     BackHandler(enabled = listaAbierta) {
         listaAbierta = false
     }
+
+    // 8b. Panel "Audio y subtítulos" (flecha izquierda, solo en modo Completo). Atrás lo cierra.
+    var panelAbierto by remember { mutableStateOf(false) }
+    BackHandler(enabled = panelAbierto) {
+        panelAbierto = false
+    }
+    LaunchedEffect(canal) { panelAbierto = false }   // al cambiar de canal se cierra
 
     // OK mantenido 3 segundos -> ajustes (se abren al SOLTAR, igual que la lista).
     var okLargo by remember { mutableStateOf(false) }
@@ -323,8 +377,8 @@ fun Reproductor(
 
     // 9. Foco: cuando la lista está cerrada, el foco vuelve al reproductor.
     val foco = remember { FocusRequester() }
-    LaunchedEffect(listaAbierta) {                    // NUEVO (antes era LaunchedEffect(Unit))
-        if (!listaAbierta) foco.requestFocus()
+    LaunchedEffect(listaAbierta, panelAbierto) {
+        if (!listaAbierta && !panelAbierto) foco.requestFocus()
     }
 
     Box(
@@ -339,7 +393,7 @@ fun Reproductor(
                 // Si se abriera al hundirlo, el "soltar" llegaría a la lista recién
                 // abierta y elegiría el canal actual, cerrándola al instante.
                 if (codigo in TECLAS_OK) {
-                    if (listaAbierta) return@onKeyEvent false   // con la lista abierta, OK es de la lista
+                    if (listaAbierta || panelAbierto) return@onKeyEvent false   // OK es de la lista o del panel
                     val nativo = evento.nativeKeyEvent
                     if (evento.type == KeyEventType.KeyDown) {
                         // Mientras se mantiene OK llegan KeyDown repetidos. Medimos cuánto pasó
@@ -368,8 +422,21 @@ fun Reproductor(
 
                 when {
                     digito != null -> { digitos += digito; true }
-                    // Con la lista abierta, las flechas son de la lista.
-                    listaAbierta -> false
+                    // Con la lista (o el panel) abierta, las flechas son de ella.
+                    listaAbierta || panelAbierto -> false
+                    // Flecha izquierda (o los botones de Subtítulos / Audio): el panel de audio y subtítulos
+                    codigo == KeyEvent.KEYCODE_DPAD_LEFT || codigo == KeyEvent.KEYCODE_CAPTIONS ||
+                        codigo == KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK -> {
+                        if (permitirLista && !usandoYoutube) panelAbierto = true
+                        true
+                    }
+                    // Flecha derecha, Info o Guía: el cartel con el detalle del programa
+                    codigo == KeyEvent.KEYCODE_DPAD_RIGHT || codigo == KeyEvent.KEYCODE_INFO ||
+                        codigo == KeyEvent.KEYCODE_GUIDE -> {
+                        cartelDetallado = true
+                        pedidoCartel++
+                        true
+                    }
                     codigo == KeyEvent.KEYCODE_DPAD_UP || codigo == KeyEvent.KEYCODE_CHANNEL_UP -> {
                         onSiguiente(); true
                     }
@@ -391,6 +458,8 @@ fun Reproductor(
                 factory = { ctx ->
                     val vista = LayoutInflater.from(ctx).inflate(R.layout.reproductor, null) as PlayerView
                     vista.player = player
+                    // Subtítulos un poco más grandes que lo normal: se leen de lejos
+                    vista.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f)
                     vista
                 },
                 modifier = Modifier.fillMaxSize(),
@@ -409,7 +478,15 @@ fun Reproductor(
 
         // El cartel no se muestra mientras la lista está abierta.
         if (mostrarCartel && !listaAbierta) {
-            Cartel(canal, numero, grande = !permitirLista, modifier = Modifier.align(Alignment.TopStart))
+            Cartel(
+                canal = canal,
+                numero = numero,
+                guia = guia,
+                ahora = reloj,
+                detallado = cartelDetallado,
+                grande = !permitirLista,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
         }
 
         // NUEVO: la lista.
@@ -417,11 +494,24 @@ fun Reproductor(
             ListaCanales(
                 canales = canales,
                 actual = canal,
+                ahora = reloj,
                 onElegir = { n ->
                     onNumero(n)
                     listaAbierta = false
                 },
                 modifier = Modifier.align(Alignment.CenterStart),
+            )
+        }
+
+        // El panel de audio y subtítulos, a la derecha
+        if (panelAbierto) {
+            PanelAudioSubtitulos(
+                audios = pistasDe(pistas, C.TRACK_TYPE_AUDIO),
+                subtitulos = pistasDe(pistas, C.TRACK_TYPE_TEXT),
+                subtitulosApagados = C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes,
+                onElegir = { PreferenciasPistas.elegir(context, player, it) },
+                onApagarSubtitulos = { PreferenciasPistas.apagarSubtitulos(context, player) },
+                modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
 
@@ -497,9 +587,25 @@ fun Reproductor(
     }
 }
 
+private val FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm")
+
+/** 1732827600000 -> "21:00" (en la hora de la TV) */
+fun hora(milisegundos: Long): String =
+    Instant.ofEpochMilli(milisegundos).atZone(ZoneId.systemDefault()).format(FORMATO_HORA)
+
 @Composable
-fun Cartel(canal: CanalEnLista, numero: Int, grande: Boolean = false, modifier: Modifier = Modifier) {
+fun Cartel(
+    canal: CanalEnLista,
+    numero: Int,
+    guia: AhoraYDespues?,
+    ahora: Long,
+    detallado: Boolean = false,
+    grande: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
     // "grande": para modo Simple, pensado para leer de lejos y con poca visión.
+    val programa = guia?.ahora
+    val siguiente = guia?.despues
     Row(
         modifier
             .padding(32.dp)
@@ -519,10 +625,84 @@ fun Cartel(canal: CanalEnLista, numero: Int, grande: Boolean = false, modifier: 
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(if (grande) 120.dp else 56.dp),
         )
-        Text(
-            canal.nombre,
-            style = if (grande) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineSmall,
-            color = Color.White,
+        Column(
+            Modifier.widthIn(max = if (grande) 1100.dp else 760.dp),
+            verticalArrangement = Arrangement.spacedBy(if (grande) 8.dp else 4.dp),
+        ) {
+            Text(
+                canal.nombre,
+                style = if (grande) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+            )
+
+            // Lo que están dando ahora, con una barrita de cuánto pasó
+            if (programa != null) {
+                Text(
+                    "Ahora: ${programa.titulo}",
+                    style = if (grande) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                    color = Color.White,
+                    maxLines = 2,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        hora(programa.inicio),
+                        style = if (grande) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                        color = Color.LightGray,
+                    )
+                    BarraAvance(programa.avance(ahora), grande)
+                    Text(
+                        hora(programa.fin),
+                        style = if (grande) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                        color = Color.LightGray,
+                    )
+                }
+            }
+
+            // Lo que sigue
+            if (siguiente != null) {
+                Text(
+                    "${hora(siguiente.inicio)}  ${siguiente.titulo}",
+                    style = if (grande) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                    color = Color.LightGray,
+                    maxLines = 1,
+                )
+            }
+
+            // Detalle (flecha derecha): de qué se trata el programa
+            if (detallado) {
+                val descripcion = programa?.descripcion?.takeIf { it.isNotBlank() }
+                Text(
+                    when {
+                        descripcion != null -> descripcion
+                        programa != null -> "Sin descripción del programa."
+                        else -> "Este canal no tiene guía de programación."
+                    },
+                    style = if (grande) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                    color = Color.White,
+                    maxLines = 5,
+                )
+            }
+        }
+    }
+}
+
+/** La barrita que muestra cuánto pasó del programa. */
+@Composable
+private fun BarraAvance(avance: Float, grande: Boolean) {
+    Box(
+        Modifier
+            .width(if (grande) 360.dp else 240.dp)
+            .height(if (grande) 10.dp else 6.dp)
+            .background(Color.White.copy(alpha = 0.3f), RoundedCornerShape(50))
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(avance)
+                .fillMaxHeight()
+                .background(Color.White, RoundedCornerShape(50))
         )
     }
 }
