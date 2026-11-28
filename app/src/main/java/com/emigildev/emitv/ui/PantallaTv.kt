@@ -95,6 +95,7 @@ fun PantallaTv(
     vm: TvViewModel = viewModel(),
     mostrarDiagnostico: Boolean = false,
     onAjustes: () -> Unit = {},
+    onMenu: (() -> Unit)? = null,     // modo Completo: Atrás abre el menú. En Simple (null), Atrás sale.
 ) {
     when (val c = vm.canales) {
         Carga.Cargando -> Mensaje("Cargando canales…")
@@ -115,6 +116,7 @@ fun PantallaTv(
                     onAjustes = onAjustes,
                     permitirLista = !vm.modoSimple,          // en modo Simple, OK no abre la lista
                     onTodasFallaron = vm::alFallarTodas,
+                    onMenu = onMenu,
                 )
             }
         }
@@ -134,6 +136,7 @@ fun Reproductor(
     onAjustes: () -> Unit,
     permitirLista: Boolean,           // false en modo Simple: OK muestra el cartel en grande
     onTodasFallaron: () -> Unit,      // avisa al ViewModel: quizás cambiaron las direcciones
+    onMenu: (() -> Unit)?,            // modo Completo: Atrás abre el menú (películas, ajustes…)
 ) {
     val context = LocalContext.current
 
@@ -340,6 +343,11 @@ fun Reproductor(
     }
     LaunchedEffect(canal) { panelAbierto = false }   // al cambiar de canal se cierra
 
+    // 8c. Modo Completo: Atrás (sin lista ni panel abiertos) abre el menú.
+    BackHandler(enabled = onMenu != null && !listaAbierta && !panelAbierto) {
+        onMenu?.invoke()
+    }
+
     // OK mantenido 3 segundos -> ajustes (se abren al SOLTAR, igual que la lista).
     var okLargo by remember { mutableStateOf(false) }
 
@@ -362,7 +370,8 @@ fun Reproductor(
             }
             accion.startsWith(YoutubeActivity.NUMERO) ->
                 accion.removePrefix(YoutubeActivity.NUMERO).toIntOrNull()?.let { onNumero(it) }
-            accion == YoutubeActivity.SALIR -> (context as? Activity)?.finish()   // Atrás: salir, como en la TV
+            // Atrás: en Completo, el menú; en Simple, salir (como en la TV)
+            accion == YoutubeActivity.SALIR -> if (onMenu != null) onMenu() else (context as? Activity)?.finish()
             // PAUSA (botón Inicio): no se hace nada; al volver a EmiTV se reabre sola.
         }
     }

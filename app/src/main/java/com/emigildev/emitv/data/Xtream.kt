@@ -3,6 +3,11 @@ package com.emigildev.emitv.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -69,6 +74,35 @@ data class RespuestaGuia(
     @SerialName("epg_listings") val programas: List<ProgramaXtream> = emptyList(),
 )
 
+// Una película del catálogo del proveedor (lo que viene en "get_vod_streams").
+@Serializable
+data class Pelicula(
+    @SerialName("stream_id") val id: Int,
+    @SerialName("name") val nombre: String,
+    @SerialName("stream_icon") val poster: String? = null,
+    @SerialName("rating") val puntaje: String? = null,
+    @SerialName("container_extension") val extension: String? = null,
+    @SerialName("category_id") val categoriaId: String? = null,
+) {
+    // "ES - Titanic (1997)" -> "Titanic (1997)"
+    val nombreLimpio: String
+        get() = nombre.replace(PREFIJO_IDIOMA, "").trim().ifEmpty { nombre }
+}
+
+private val PREFIJO_IDIOMA = Regex("^\\s*[A-Za-z]{2,3}\\s*[-|:]\\s+")
+
+/** La ficha de una película: todo lo que se muestra antes de verla. Cualquier dato puede faltar. */
+data class FichaPelicula(
+    val sinopsis: String? = null,
+    val reparto: String? = null,
+    val director: String? = null,
+    val genero: String? = null,
+    val anio: String? = null,
+    val duracion: String? = null,
+    val puntaje: String? = null,
+    val fondo: String? = null,
+)
+
 // ---------- Pedidos al servidor ----------
 
 interface XtreamApi {
@@ -99,6 +133,30 @@ interface XtreamApi {
         @Query("password") clave: String,
         @Query("action") accion: String = "get_live_streams",
     ): List<Canal>
+
+    @GET("player_api.php")
+    suspend fun categoriasPeliculas(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("action") accion: String = "get_vod_categories",
+    ): List<Categoria>
+
+    @GET("player_api.php")
+    suspend fun peliculas(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("category_id") categoriaId: String,
+        @Query("action") accion: String = "get_vod_streams",
+    ): List<Pelicula>
+
+    // La ficha viene "a mano" (JsonElement): cada proveedor la arma un poco distinta.
+    @GET("player_api.php")
+    suspend fun infoPelicula(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("vod_id") peliculaId: Int,
+        @Query("action") accion: String = "get_vod_info",
+    ): JsonElement
 
     // Lo que dan ahora y lo que sigue en UN canal (los próximos "limite" programas).
     @GET("player_api.php")
@@ -190,6 +248,65 @@ object Xtream {
             }
             .filter { it.fin > ahora && it.titulo.isNotBlank() }
             .sortedBy { it.inicio }
+    }
+
+    // ---------- Películas ----------
+
+    /** Las categorías de películas, sin las de adultos. */
+    suspend fun categoriasPeliculas(): List<Categoria> =
+        api().categoriasPeliculas(cfg().usuario, cfg().clave)
+            .filterNot { ADULTOS.containsMatchIn(it.nombre) }
+
+    suspend fun peliculas(categoriaId: String): List<Pelicula> =
+        api().peliculas(cfg().usuario, cfg().clave, categoriaId)
+
+    suspend fun fichaPelicula(id: Int): FichaPelicula =
+        leerFicha(api().infoPelicula(cfg().usuario, cfg().clave, id))
+
+    fun urlPelicula(pelicula: Pelicula): String {
+        val c = cfg()
+        val extension = pelicula.extension?.takeIf { it.isNotBlank() } ?: "mp4"
+        return "${normalizar(c.url)}/movie/${c.usuario}/${c.clave}/${pelicula.id}.$extension"
+    }
+
+    private val ADULTOS = Regex("(?i)(xxx|adult|porn|\\+ ?18|18 ?\\+)")
+
+    // Saca de la respuesta de get_vod_info lo que nos interesa, venga como venga.
+    private fun leerFicha(respuesta: JsonElement): FichaPelicula {
+        val info = (respuesta as? JsonObject)?.get("info") as? JsonObject ?: return FichaPelicula()
+
+        // El primer dato (de varios nombres posibles) que tenga algo escrito
+        fun texto(vararg claves: String): String? = claves.firstNotNullOfOrNull { clave ->
+            (info[clave] as? JsonPrimitive)?.contentOrNull?.trim()
+                ?.takeIf { it.isNotEmpty() && it != "null" && it != "0" }
+        }
+
+        // La imagen de fondo a veces es una lista y a veces un texto
+        val fondo = when (val b = info["backdrop_path"]) {
+            is JsonArray -> (b.firstOrNull() as? JsonPrimitive)?.contentOrNull
+            is JsonPrimitive -> b.contentOrNull
+            else -> null
+        }?.takeIf { it.isNotBlank() }
+
+        return FichaPelicula(
+            sinopsis = texto("plot", "description"),
+            reparto = texto("cast", "actors"),
+            director = texto("director"),
+            genero = texto("genre"),
+            anio = texto("releasedate", "release_date")?.take(4),
+            duracion = texto("duration")?.let { duracionLegible(it) },
+            puntaje = texto("rating"),
+            fondo = fondo ?: texto("cover_big", "movie_image"),
+        )
+    }
+
+    // "01:52:10" -> "1 h 52 min"
+    private fun duracionLegible(texto: String): String {
+        val partes = texto.split(":").mapNotNull { it.toIntOrNull() }
+        if (partes.size < 2) return texto
+        val horas = partes[0]
+        val minutos = partes[1]
+        return if (horas > 0) "$horas h $minutos min" else "$minutos min"
     }
 
     fun urlEnVivo(canal: Canal): String {

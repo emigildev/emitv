@@ -1,5 +1,6 @@
 package com.emigildev.emitv.ui
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,8 +15,20 @@ import com.emigildev.emitv.data.Actualizacion
 import com.emigildev.emitv.data.Config
 import com.emigildev.emitv.data.ConfigRepo
 import com.emigildev.emitv.data.Modo
+import com.emigildev.emitv.data.Pelicula
+import com.emigildev.emitv.data.Progreso
 import com.emigildev.emitv.data.Xtream
 import kotlinx.coroutines.delay
+
+/** Las pantallas de la app (la de configuración inicial aparece sola si no hay cuenta). */
+private sealed interface Pantalla {
+    data object Tv : Pantalla
+    data object Menu : Pantalla
+    data class Ajustes(val volverA: Pantalla) : Pantalla
+    data object Peliculas : Pantalla
+    data class Ficha(val pelicula: Pelicula) : Pantalla
+    data class VerPelicula(val pelicula: Pelicula, val desde: Long) : Pantalla
+}
 
 @Composable
 fun App() {
@@ -24,7 +37,7 @@ fun App() {
 
     // Al arrancar: leer la configuración guardada y, si hay, aplicarla.
     var config by remember { mutableStateOf(repo.leer()?.also { Xtream.configurar(it) }) }
-    var enAjustes by remember { mutableStateOf(false) }
+    var pantalla by remember { mutableStateOf<Pantalla>(Pantalla.Tv) }
 
     // Un solo lugar para cambiar la configuración: guarda, aplica y actualiza la pantalla.
     fun actualizar(nueva: Config?) {
@@ -60,27 +73,67 @@ fun App() {
     }
 
     val actual = config
-    when {
-        actual == null -> PantallaConfiguracion(
-            onListo = { actualizar(it) },
+    if (actual == null) {
+        PantallaConfiguracion(onListo = { actualizar(it) })
+        return
+    }
+    // En modo Simple no hay menú ni películas: si por algo quedó en otra pantalla, se muestra la TV
+    val visible = if (actual.modo == Modo.SIMPLE && pantalla !is Pantalla.Ajustes) Pantalla.Tv else pantalla
+
+    // Un ViewModel por cuenta: si cerrás sesión y entrás con otra, no quedan datos viejos.
+    val claveCuenta = "${actual.url}|${actual.usuario}"
+
+    when (val p = visible) {
+        Pantalla.Tv -> PantallaTv(
+            vm = viewModel(key = "$claveCuenta|${actual.modo}"),
+            mostrarDiagnostico = actual.diagnostico,
+            onAjustes = {
+                config = repo.leer()   // por si la TV adoptó un servidor remoto nuevo
+                pantalla = Pantalla.Ajustes(volverA = Pantalla.Tv)
+            },
+            onMenu = if (actual.modo == Modo.COMPLETO) {
+                { pantalla = Pantalla.Menu }
+            } else null,
         )
-        enAjustes -> PantallaAjustes(
+
+        Pantalla.Menu -> MenuInicio(
+            onTv = { pantalla = Pantalla.Tv },
+            onPeliculas = { pantalla = Pantalla.Peliculas },
+            onAjustes = {
+                config = repo.leer()
+                pantalla = Pantalla.Ajustes(volverA = Pantalla.Menu)
+            },
+            onSalir = { (context as? Activity)?.finish() },
+        )
+
+        is Pantalla.Ajustes -> PantallaAjustes(
             config = actual,
             onCambiar = { actualizar(it) },
             onCerrarSesion = {
                 actualizar(null)
-                enAjustes = false
+                pantalla = Pantalla.Tv
             },
-            onVolver = { enAjustes = false },
+            onVolver = { pantalla = p.volverA },
         )
-        else -> PantallaTv(
-            // Un ViewModel por cuenta: si cerrás sesión y entrás con otra, no quedan sus canales viejos.
-            vm = viewModel(key = "${actual.url}|${actual.usuario}|${actual.modo}"),
-            mostrarDiagnostico = actual.diagnostico,
-            onAjustes = {
-                config = repo.leer()   // por si la TV adoptó un servidor remoto nuevo
-                enAjustes = true
-            },
+
+        Pantalla.Peliculas -> PantallaPeliculas(
+            vm = viewModel(key = "peliculas|$claveCuenta"),
+            onElegir = { pantalla = Pantalla.Ficha(it) },
+            onVolver = { pantalla = Pantalla.Menu },
+        )
+
+        is Pantalla.Ficha -> PantallaFicha(
+            pelicula = p.pelicula,
+            onVer = { desde -> pantalla = Pantalla.VerPelicula(p.pelicula, desde) },
+            onVolver = { pantalla = Pantalla.Peliculas },
+        )
+
+        is Pantalla.VerPelicula -> ReproductorVod(
+            titulo = p.pelicula.nombreLimpio,
+            url = Xtream.urlPelicula(p.pelicula),
+            claveProgreso = Progreso.clavePelicula(p.pelicula.id),
+            desde = p.desde,
+            onSalir = { pantalla = Pantalla.Ficha(p.pelicula) },
         )
     }
 }
