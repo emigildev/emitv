@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-28T19:57:15.434Z",
+  "actualizado": "2026-11-28T19:57:40.903Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -814,16 +814,13 @@
       ]
     },
     {
-      "tipo": "xtream",
-      "id": 355161,
-      "nombre": "Canal E AR",
-      "original": "Canal E | AR",
+      "tipo": "m3u",
+      "nombre": "Canal E",
+      "fuente": "ariptv",
+      "clave": "https://radiosargentina.com.ar/php/artvDI.php?id=ARCD_CABA__25.6CANAL-E___",
+      "logo": "https://radiosargentina.com.ar/png/VICANALE.png",
       "respaldos": [
-        {
-          "tipo": "m3u",
-          "fuente": "ariptv",
-          "clave": "https://radiosargentina.com.ar/php/artvDI.php?id=ARCD_CABA__25.6CANAL-E___"
-        }
+        355161
       ]
     },
     {
