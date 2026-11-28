@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-28T19:57:40.903Z",
+  "actualizado": "2026-11-28T23:01:00.306Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -410,25 +410,38 @@
       "tipo": "xtream",
       "id": 364377,
       "nombre": "History Channel",
-      "original": "HISTORY ʜᴅ"
+      "original": "HISTORY ʜᴅ",
+      "respaldos": [
+        379533,
+        379534
+      ]
     },
     {
       "tipo": "xtream",
       "id": 379535,
       "nombre": "History Channel 2",
-      "original": "Cult: H2 1080p"
+      "original": "Cult: H2 1080p",
+      "respaldos": [
+        379536
+      ]
     },
     {
       "tipo": "xtream",
       "id": 364357,
       "nombre": "Discovery Channel",
-      "original": "Discovery Channel ᴴᴰ"
+      "original": "Discovery Channel ᴴᴰ",
+      "respaldos": [
+        379517
+      ]
     },
     {
       "tipo": "xtream",
       "id": 364354,
       "nombre": "Animal Planet",
-      "original": "ANIMAL Planet HD"
+      "original": "ANIMAL Planet HD",
+      "respaldos": [
+        379515
+      ]
     },
     {
       "tipo": "xtream",
@@ -446,13 +459,19 @@
       "tipo": "xtream",
       "id": 379526,
       "nombre": "Discovery Theater",
-      "original": "Cult: Discovery Theater 480p"
+      "original": "Cult: Discovery Theater 480p",
+      "respaldos": [
+        379525
+      ]
     },
     {
       "tipo": "xtream",
       "id": 379527,
       "nombre": "Discovery Turbo",
-      "original": "Cult: Discovery Turbo 1080p"
+      "original": "Cult: Discovery Turbo 1080p",
+      "respaldos": [
+        379528
+      ]
     },
     {
       "tipo": "xtream",
@@ -464,25 +483,37 @@
       "tipo": "xtream",
       "id": 377876,
       "nombre": "HBO",
-      "original": "HBO"
+      "original": "HBO",
+      "respaldos": [
+        383370
+      ]
     },
     {
       "tipo": "xtream",
       "id": 377877,
       "nombre": "HBO 2",
-      "original": "HBO 2"
+      "original": "HBO 2",
+      "respaldos": [
+        383372
+      ]
     },
     {
       "tipo": "xtream",
       "id": 377878,
       "nombre": "HBO PLUS",
-      "original": "HBO PLUS"
+      "original": "HBO PLUS",
+      "respaldos": [
+        383378
+      ]
     },
     {
       "tipo": "xtream",
       "id": 377879,
       "nombre": "HBO XTREME",
-      "original": "HBO XTREME"
+      "original": "HBO XTREME",
+      "respaldos": [
+        383382
+      ]
     },
     {
       "tipo": "xtream",
@@ -494,13 +525,19 @@
       "tipo": "xtream",
       "id": 377881,
       "nombre": "HBO POP",
-      "original": "HBO POP"
+      "original": "HBO POP",
+      "respaldos": [
+        383380
+      ]
     },
     {
       "tipo": "xtream",
       "id": 377882,
       "nombre": "HBO SIGNATURE",
-      "original": "HBO SIGNATURE"
+      "original": "HBO SIGNATURE",
+      "respaldos": [
+        383381
+      ]
     },
     {
       "tipo": "xtream",
@@ -524,13 +561,19 @@
       "tipo": "xtream",
       "id": 377887,
       "nombre": "CINEMAX",
-      "original": "CINEMAX"
+      "original": "CINEMAX",
+      "respaldos": [
+        383357
+      ]
     },
     {
       "tipo": "xtream",
       "id": 377891,
       "nombre": "DE PELICULA",
-      "original": "DE PELICULA"
+      "original": "DE PELICULA",
+      "respaldos": [
+        383359
+      ]
     },
     {
       "tipo": "xtream",
@@ -542,13 +585,19 @@
       "tipo": "xtream",
       "id": 377901,
       "nombre": "SONY CINE",
-      "original": "SONY CINE"
+      "original": "SONY CINE",
+      "respaldos": [
+        383385
+      ]
     },
     {
       "tipo": "xtream",
       "id": 377904,
       "nombre": "SPACE",
-      "original": "SPACE"
+      "original": "SPACE",
+      "respaldos": [
+        383386
+      ]
     },
     {
       "tipo": "xtream",
@@ -573,6 +622,72 @@
       "id": 377925,
       "nombre": "SONY MOVIES",
       "original": "SONY MOVIES"
+    },
+    {
+      "tipo": "xtream",
+      "id": 377875,
+      "nombre": "Cine Estelar",
+      "original": "Cine Estelar"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383399,
+      "nombre": "Cine PeliMex",
+      "original": "Cine: PeliMex"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383397,
+      "nombre": "Cine GRJNGO",
+      "original": "Cine: GRJNGO"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383396,
+      "nombre": "Cine De Película Clásico",
+      "original": "Cine: De Película Clásico"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383395,
+      "nombre": "Cine AZ Cinema",
+      "original": "Cine: AZ Cinema"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383391,
+      "nombre": "Cine Universal TV 1080p",
+      "original": "Cine: Universal TV 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383389,
+      "nombre": "Cine TNT 1080p",
+      "original": "Cine: TNT 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383388,
+      "nombre": "Cine TCM 1080p",
+      "original": "Cine: TCM 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383386,
+      "nombre": "Cine Space 1080p",
+      "original": "Cine: Space 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383376,
+      "nombre": "Cine HBO Mundi",
+      "original": "Cine: HBO Mundi"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383368,
+      "nombre": "Cine FX",
+      "original": "Cine: FX"
     }
   ],
   "completa": [
@@ -669,6 +784,11 @@
           "tipo": "m3u",
           "fuente": "iptv-org",
           "clave": "TVPublicaFueguina.ar@SD"
+        },
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "TelevisionPublica.ar@SD"
         }
       ]
     },
@@ -696,7 +816,14 @@
       "tipo": "youtube",
       "video": "9WaixaxSzIY",
       "nombre": "Canal 10",
-      "logo": "https://i.ytimg.com/vi/9WaixaxSzIY/hqdefault.jpg"
+      "logo": "https://i.ytimg.com/vi/9WaixaxSzIY/hqdefault.jpg",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "Canal10Cordoba.ar@SD"
+        }
+      ]
     },
     {
       "tipo": "xtream",
@@ -842,7 +969,14 @@
       "tipo": "xtream",
       "id": 243281,
       "nombre": "AR VOLVER",
-      "original": "AR | VOLVER"
+      "original": "AR | VOLVER",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "Volver.ar@SD"
+        }
+      ]
     },
     {
       "tipo": "m3u",
@@ -894,26 +1028,48 @@
           "tipo": "m3u",
           "fuente": "iptv-org",
           "clave": "TyCSports.ar@SD"
-        }
+        },
+        130652
       ]
     },
     {
       "tipo": "xtream",
       "id": 130653,
       "nombre": "ESPN 1",
-      "original": "AR*E$Pñ**1"
+      "original": "AR*E$Pñ**1",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "ESPNLatinAmerica.us@Argentina"
+        }
+      ]
     },
     {
       "tipo": "xtream",
       "id": 130656,
       "nombre": "ESPN 3",
-      "original": "AR**E€pñ**3"
+      "original": "AR**E€pñ**3",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "ESPN3LatinAmerica.us@Argentina"
+        }
+      ]
     },
     {
       "tipo": "xtream",
       "id": 130654,
       "nombre": "ESPN 2",
-      "original": "AR**E$Pñ*2"
+      "original": "AR**E$Pñ*2",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "ESPN2LatinAmerica.us@Argentina"
+        }
+      ]
     },
     {
       "tipo": "xtream",
@@ -965,6 +1121,215 @@
         377886,
         383352
       ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 364372,
+      "nombre": "E Entretainment FHD",
+      "original": "E! Entretainment FHD"
+    },
+    {
+      "tipo": "xtream",
+      "id": 355163,
+      "nombre": "Caras TV AR",
+      "original": "Caras TV | AR",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "CarasTV.ar@SD"
+        }
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 355234,
+      "nombre": "Uni Teve AR",
+      "original": "Uni Teve | AR",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "Uniteve.ar@SD"
+        }
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 355235,
+      "nombre": "UNIRIO AR",
+      "original": "UNIRIO | AR",
+      "respaldos": [
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "TVUniversidad.ar@SD"
+        }
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 355236,
+      "nombre": "UNLP TV AR",
+      "original": "UNLP TV | AR"
+    },
+    {
+      "tipo": "xtream",
+      "id": 355248,
+      "nombre": "Retroclub AR",
+      "original": "Retroclub | AR"
+    },
+    {
+      "tipo": "xtream",
+      "id": 355247,
+      "nombre": "Retro Plus TV Señal 2 CL",
+      "original": "Retro Plus TV Señal 2 | CL"
+    },
+    {
+      "tipo": "xtream",
+      "id": 355246,
+      "nombre": "Recuerdos Retro Radio TV CL",
+      "original": "Recuerdos Retro Radio TV | CL"
+    },
+    {
+      "tipo": "xtream",
+      "id": 355257,
+      "nombre": "PRIDEtv Latam CL",
+      "original": "PRIDEtv Latam | CL"
+    },
+    {
+      "tipo": "m3u",
+      "fuente": "iptv-org",
+      "clave": "ELatinAmerica.us@South",
+      "nombre": "E Latin America",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/E%21_Logo_2012.svg/500px-E%21_Logo_2012.svg.png"
+    },
+    {
+      "tipo": "m3u",
+      "fuente": "iptv-org",
+      "clave": "EuropaEuropa.ar@SD",
+      "nombre": "Europa Europa",
+      "logo": "https://i.imgur.com/w5SOfyJ.png"
+    },
+    {
+      "tipo": "m3u",
+      "fuente": "iptv-org",
+      "clave": "HistoryLatinAmerica.us@South",
+      "nombre": "History Latin America South",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/History_%282021%29.svg/500px-History_%282021%29.svg.png",
+      "respaldos": [
+        379533,
+        379534
+      ]
+    },
+    {
+      "tipo": "m3u",
+      "fuente": "iptv-org",
+      "clave": "Tooncast.us@Panregional",
+      "nombre": "Tooncast",
+      "logo": "https://i.imgur.com/3yXRbQy.png"
+    },
+    {
+      "tipo": "xtream",
+      "id": 379515,
+      "nombre": "Cult Animal Planet 1080p",
+      "original": "Cult: Animal Planet 1080p",
+      "respaldos": [
+        379516
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379517,
+      "nombre": "Cult Discovery 1080p",
+      "original": "Cult: Discovery 1080p",
+      "respaldos": [
+        379518
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379519,
+      "nombre": "Cult Discovery Home and Health 1080p",
+      "original": "Cult: Discovery Home and Health 1080p",
+      "respaldos": [
+        379520
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379523,
+      "nombre": "Cult Discovery Science 1080p",
+      "original": "Cult: Discovery Science 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 379525,
+      "nombre": "Cult Discovery Theater 1080p",
+      "original": "Cult: Discovery Theater 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 379527,
+      "nombre": "Cult Discovery Turbo 1080p",
+      "original": "Cult: Discovery Turbo 1080p",
+      "respaldos": [
+        379528
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379529,
+      "nombre": "Cult Discovery World 1080p",
+      "original": "Cult: Discovery World 1080p",
+      "respaldos": [
+        379530
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379533,
+      "nombre": "Cult History Channel 1080p",
+      "original": "Cult: History Channel 1080p"
+    },
+    {
+      "tipo": "xtream",
+      "id": 379535,
+      "nombre": "Cult H2 1080p",
+      "original": "Cult: H2 1080p",
+      "respaldos": [
+        379536
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379537,
+      "nombre": "Cult National Geographic 1080p",
+      "original": "Cult: National Geographic 1080p",
+      "respaldos": [
+        379538
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 379539,
+      "nombre": "Cult Love Nature 1080p",
+      "original": "Cult: Love Nature 1080p",
+      "respaldos": [
+        379540
+      ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 383366,
+      "nombre": "Cine FilmArts",
+      "original": "Cine: Film&Arts"
+    },
+    {
+      "tipo": "xtream",
+      "id": 383364,
+      "nombre": "Cine Euro Channel",
+      "original": "Cine: Euro Channel"
     }
   ]
 }
