@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-28T19:44:42.024Z",
+  "actualizado": "2026-11-28T19:57:15.434Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -955,6 +955,18 @@
           "fuente": "iptv-org",
           "clave": "TNTSports.ar@HD"
         }
+      ]
+    },
+    {
+      "tipo": "m3u",
+      "fuente": "iptv-org",
+      "clave": "Cinecanal.us@South",
+      "nombre": "Cinecanal South",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/CinecanalLA.png/960px-CinecanalLA.png",
+      "respaldos": [
+        383353,
+        377886,
+        383352
       ]
     }
   ]
