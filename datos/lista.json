@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-29T19:20:32.128Z",
+  "actualizado": "2026-11-29T19:21:27.012Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -824,9 +824,10 @@
     },
     {
       "tipo": "youtube",
-      "video": "9WaixaxSzIY",
       "nombre": "Canal 10",
       "logo": "https://i.ytimg.com/vi/9WaixaxSzIY/hqdefault.jpg",
+      "canal": "@canal10cordoba",
+      "video": "9WaixaxSzIY",
       "respaldos": [
         {
           "tipo": "m3u",
