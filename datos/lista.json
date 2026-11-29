@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-29T19:26:01.961Z",
+  "actualizado": "2026-11-29T19:26:31.787Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -1025,13 +1025,6 @@
           "clave": "https://radiosargentina.com.ar/php/artvDI.php?id=ARCD_CABA__26.1CANAL26___"
         }
       ]
-    },
-    {
-      "tipo": "m3u",
-      "fuente": "ariptv",
-      "clave": "https://radiosargentina.com.ar/php/artvDI.php?id=ARCD_CABA__27.1BRAVOTV___",
-      "nombre": "Bravo TV",
-      "logo": "https://radiosargentina.com.ar/png/VI-BRAVO.png"
     },
     {
       "tipo": "xtream",
