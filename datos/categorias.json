@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-11-29T06:41:37.265Z",
+ "actualizado": "2026-11-29T15:47:43.925Z",
  "peliculas": [
   {
    "id": "94",
@@ -304,90 +304,112 @@
   },
   {
    "id": "231",
+   "nombre": "Recientes",
    "original": "⭐ ULTIMAS AGREGADAS ⭐"
   },
   {
+   "id": "71",
+   "nombre": "Anime",
+   "original": "✴️ *Anime*"
+  },
+  {
+   "id": "100",
+   "nombre": "Documentales",
+   "original": "✴️ *Documentales*"
+  },
+  {
    "id": "396",
+   "nombre": "Series 2026",
    "original": "✨ SERIES 2026 ✨"
   },
   {
    "id": "387",
+   "nombre": "Series 2025",
    "original": "✨SERIES 2025 ✨"
   },
   {
    "id": "388",
+   "nombre": "Series 2024",
    "original": "✨ SERIES 2024 ✨"
   },
   {
    "id": "398",
+   "nombre": "Top más vistas",
    "original": "⚡ TOP MÁS VISTAS ⚡"
   },
   {
    "id": "101",
+   "nombre": "Terror",
    "original": "✴️ *Terror*"
   },
   {
    "id": "102",
+   "nombre": "Crimen",
    "original": "✴️ *Crimen*"
   },
   {
    "id": "66",
+   "nombre": "Acción",
    "original": "✴️ *Acción*"
   },
   {
    "id": "68",
+   "nombre": "Drama",
    "original": "✴️ *Drama*"
   },
   {
-   "id": "100",
-   "original": "✴️ *Documentales*"
-  },
-  {
    "id": "69",
+   "nombre": "Comedia",
    "original": "✴️ *Comedia*"
   },
   {
    "id": "99",
+   "nombre": "Ciencia Ficción",
    "original": "✴️ *Ciencia Ficción*"
   },
   {
    "id": "72",
+   "nombre": "Infantiles",
    "original": "✴️ *Infantiles*"
   },
   {
    "id": "86",
+   "nombre": "Western",
    "original": "✴️ *Wenster*"
   },
   {
    "id": "84",
+   "nombre": "Retro",
    "original": "✴️ *Retro*"
   },
   {
-   "id": "71",
-   "original": "✴️ *Anime*"
-  },
-  {
    "id": "125",
+   "nombre": "Telenovelas",
    "original": "✴️ *Telenovelas*"
   },
   {
    "id": "126",
+   "nombre": "Medicina",
    "original": "✴️ *Medicina*"
   },
   {
    "id": "158",
+   "nombre": "Los Simpsons",
    "original": "✴️ *Los Simpsom*"
   },
   {
    "id": "315",
+   "nombre": "Koreanas",
    "original": "✴️ *Koreanas*"
   },
   {
    "id": "321",
+   "nombre": "Misterio",
    "original": "✴️ Misterio"
   },
   {
    "id": "331",
+   "nombre": "Aventura",
    "original": "✴️ AVENTURA"
   }
  ]
