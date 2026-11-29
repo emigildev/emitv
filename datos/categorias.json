@@ -1,0 +1,386 @@
+{
+ "version": 1,
+ "actualizado": "2026-11-29T06:39:09.915Z",
+ "peliculas": [
+  {
+   "id": "94",
+   "nombre": "Recientes",
+   "original": "⏯️ 2026 ULTIMAS AGREGADAS ⏯️"
+  },
+  {
+   "id": "395",
+   "nombre": "Estrenos 2026",
+   "original": "⏯️ ESTRENOS 2026 ⏯️"
+  },
+  {
+   "id": "402",
+   "nombre": "Estrenos 4K",
+   "original": "⭐ 4K ESTRENOS ⭐"
+  },
+  {
+   "id": "356",
+   "nombre": "Estrenos 2025",
+   "original": "⏯️ ESTRENOS 2025 ⏯️"
+  },
+  {
+   "id": "317",
+   "nombre": "Estrenos 2024",
+   "original": "⏯️ ESTRENOS 2024 ⏯️"
+  },
+  {
+   "id": "282",
+   "nombre": "Top más vistos",
+   "original": "⭐ TOP MÁS VISTOS ⭐"
+  },
+  {
+   "id": "286",
+   "nombre": "Estrenos 2023",
+   "original": "⏯️ ESTRENOS 2023 ⏯️"
+  },
+  {
+   "id": "187",
+   "original": "⏯️ ESTRENOS 2022 ⏯️"
+  },
+  {
+   "id": "51",
+   "original": "⏯️ ESTRENOS 2021 ⏯️"
+  },
+  {
+   "id": "50",
+   "original": "⏯️ ESTRENOS 2020 ⏯️"
+  },
+  {
+   "id": "40",
+   "nombre": "4K",
+   "original": "✨ 4K ✨"
+  },
+  {
+   "id": "128",
+   "original": "⏯️ ACCION ⏯️"
+  },
+  {
+   "id": "49",
+   "original": "⏯️ DRAMA ⏯️"
+  },
+  {
+   "id": "46",
+   "original": "⏯️ COMEDIA ⏯️"
+  },
+  {
+   "id": "43",
+   "original": "⏯️ ROMANCES ⏯️"
+  },
+  {
+   "id": "142",
+   "original": "⏯️ CIENCIA FICCION ⏯️"
+  },
+  {
+   "id": "41",
+   "original": "⏯️ CRIMEN ⏯️"
+  },
+  {
+   "id": "48",
+   "original": "⏯️ SUSPENSO ⏯️"
+  },
+  {
+   "id": "47",
+   "original": "⏯️ AVENTURA ⏯️"
+  },
+  {
+   "id": "145",
+   "nombre": "Argentinas",
+   "original": "⏯️ ARGENTINAS ⏯️"
+  },
+  {
+   "id": "339",
+   "nombre": "Chilenas",
+   "original": "⏯️ CHILENAS ⏯️"
+  },
+  {
+   "id": "45",
+   "original": "⏯️TERROR ⏯️"
+  },
+  {
+   "id": "201",
+   "original": "⏯️ SEMANA SANTA ⏯️"
+  },
+  {
+   "id": "251",
+   "original": "⏯️ VENEZUELA ⏯️"
+  },
+  {
+   "id": "252",
+   "original": "⏯️ URUGUAY ⏯️"
+  },
+  {
+   "id": "283",
+   "original": "⏯️ SAGAS ⏯️"
+  },
+  {
+   "id": "44",
+   "original": "⏯️ WESTERN ⏯️"
+  },
+  {
+   "id": "316",
+   "original": "⚡NOMINADOS AL OSCAR 2024⚡"
+  },
+  {
+   "id": "358",
+   "original": "✨ ROCKY✨"
+  },
+  {
+   "id": "368",
+   "original": "✨JOHN WICK✨"
+  },
+  {
+   "id": "369",
+   "original": "✨LA PROFECIA✨"
+  },
+  {
+   "id": "370",
+   "original": "✨LOS VENGADORES✨"
+  },
+  {
+   "id": "371",
+   "original": "✨RAMBO✨"
+  },
+  {
+   "id": "375",
+   "original": "✨DEPREDADOR✨"
+  },
+  {
+   "id": "376",
+   "original": "✨james bond 007✨"
+  },
+  {
+   "id": "360",
+   "original": "✨DURO DE MATAR✨"
+  },
+  {
+   "id": "361",
+   "original": "✨EL ARO✨"
+  },
+  {
+   "id": "363",
+   "original": "✨EL PLANETA DE LOS SIMIOS✨"
+  },
+  {
+   "id": "365",
+   "original": "✨EL TRANSPORTADOR✨"
+  },
+  {
+   "id": "232",
+   "original": "⏯️ DOCUMENTALES ⏯️"
+  },
+  {
+   "id": "233",
+   "original": "⏯️ MISTERIO ⏯️"
+  },
+  {
+   "id": "138",
+   "original": "⏯️ ANIME ⏯️"
+  },
+  {
+   "id": "136",
+   "original": "⏯️ ARTES MARCIALES ⏯️"
+  },
+  {
+   "id": "88",
+   "original": "⏯️ INFANTILES ⏯️"
+  },
+  {
+   "id": "228",
+   "original": "⏯️ RETRO CLASICOS ⏯️"
+  },
+  {
+   "id": "164",
+   "original": "⏯️ BELICAS ⏯️"
+  },
+  {
+   "id": "246",
+   "original": "⏯️ ¡¡HALLOWEEN ☠☠"
+  },
+  {
+   "id": "322",
+   "original": "⏯️ FANTASIAS ⏯️"
+  },
+  {
+   "id": "330",
+   "original": "⏯️ FAMILIAR ⏯️"
+  },
+  {
+   "id": "285",
+   "original": "⏯️ CINE PICARO ⏯️"
+  },
+  {
+   "id": "319",
+   "original": "⏯️ HISTORIAS ⏯️"
+  },
+  {
+   "id": "178",
+   "original": "⛄ NAVIDAD⛄❄"
+  },
+  {
+   "id": "161",
+   "original": "PELIS | VIKINGOS"
+  },
+  {
+   "id": "130",
+   "original": "PELIS | ADULTOSXXX"
+  },
+  {
+   "id": "137",
+   "original": "PELIS | CONCIERTOS"
+  },
+  {
+   "id": "234",
+   "original": "PELIS | MUSICALES"
+  },
+  {
+   "id": "157",
+   "original": "PELIS | KARAOKE"
+  },
+  {
+   "id": "235",
+   "original": "PELIS | CAT1MA"
+  },
+  {
+   "id": "300",
+   "original": "PRUEBA1"
+  },
+  {
+   "id": "261",
+   "original": "⏯️ TERROR 2 ⏯️"
+  },
+  {
+   "id": "258",
+   "original": "⏯️ ACCION 2 ⏯️"
+  },
+  {
+   "id": "386",
+   "original": "PELIS COMEDIA 2"
+  }
+ ],
+ "series": [
+  {
+   "id": "231",
+   "original": "⭐ ULTIMAS AGREGADAS ⭐"
+  },
+  {
+   "id": "396",
+   "original": "✨ SERIES 2026 ✨"
+  },
+  {
+   "id": "387",
+   "original": "✨SERIES 2025 ✨"
+  },
+  {
+   "id": "388",
+   "original": "✨ SERIES 2024 ✨"
+  },
+  {
+   "id": "398",
+   "original": "⚡ TOP MÁS VISTAS ⚡"
+  },
+  {
+   "id": "63",
+   "original": "✴️ *Netflix*"
+  },
+  {
+   "id": "67",
+   "original": "✴️ *Amazon Prime Video*"
+  },
+  {
+   "id": "70",
+   "original": "✴️ *HBO*"
+  },
+  {
+   "id": "85",
+   "original": "✴️ *Disney*"
+  },
+  {
+   "id": "200",
+   "original": "✴️ \"Paramount\""
+  },
+  {
+   "id": "140",
+   "original": "✴️ *Apple TV *"
+  },
+  {
+   "id": "174",
+   "original": "✴️ *STAR+*"
+  },
+  {
+   "id": "101",
+   "original": "✴️ *Terror*"
+  },
+  {
+   "id": "102",
+   "original": "✴️ *Crimen*"
+  },
+  {
+   "id": "66",
+   "original": "✴️ *Acción*"
+  },
+  {
+   "id": "68",
+   "original": "✴️ *Drama*"
+  },
+  {
+   "id": "100",
+   "original": "✴️ *Documentales*"
+  },
+  {
+   "id": "69",
+   "original": "✴️ *Comedia*"
+  },
+  {
+   "id": "99",
+   "original": "✴️ *Ciencia Ficción*"
+  },
+  {
+   "id": "72",
+   "original": "✴️ *Infantiles*"
+  },
+  {
+   "id": "86",
+   "original": "✴️ *Wenster*"
+  },
+  {
+   "id": "84",
+   "original": "✴️ *Retro*"
+  },
+  {
+   "id": "71",
+   "original": "✴️ *Anime*"
+  },
+  {
+   "id": "125",
+   "original": "✴️ *Telenovelas*"
+  },
+  {
+   "id": "126",
+   "original": "✴️ *Medicina*"
+  },
+  {
+   "id": "139",
+   "original": "✴️ *Hulu*"
+  },
+  {
+   "id": "158",
+   "original": "✴️ *Los Simpsom*"
+  },
+  {
+   "id": "315",
+   "original": "✴️ *Koreanas*"
+  },
+  {
+   "id": "321",
+   "original": "✴️ Misterio"
+  },
+  {
+   "id": "331",
+   "original": "✴️ AVENTURA"
+  }
+ ]
+}
