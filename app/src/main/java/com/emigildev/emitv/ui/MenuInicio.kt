@@ -25,6 +25,7 @@ import androidx.tv.material3.Text
 fun MenuInicio(
     onTv: () -> Unit,
     onPeliculas: () -> Unit,
+    onSeries: () -> Unit,
     onAjustes: () -> Unit,
     onSalir: () -> Unit,
 ) {
@@ -52,10 +53,8 @@ fun MenuInicio(
             )
             ListItem(
                 selected = false,
-                enabled = false,
-                onClick = {},
+                onClick = onSeries,
                 headlineContent = { Text("🎞  Series", style = MaterialTheme.typography.titleLarge) },
-                supportingContent = { Text("Próximamente") },
             )
             ListItem(
                 selected = false,

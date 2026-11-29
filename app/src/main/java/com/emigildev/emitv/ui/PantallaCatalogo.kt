@@ -46,28 +46,33 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.emigildev.emitv.data.Categoria
-import com.emigildev.emitv.data.Pelicula
 import kotlinx.coroutines.delay
 
-/** Películas: categorías a la izquierda, pósters a la derecha. */
+/**
+ * Catálogo (películas o series): categorías a la izquierda, pósters a la derecha.
+ * "nombreDe" y "posterDe" le dicen a la pantalla cómo mostrar cada cosa.
+ */
 @Composable
-fun PantallaPeliculas(
-    vm: PeliculasViewModel,
-    onElegir: (Pelicula) -> Unit,
+fun <T> PantallaCatalogo(
+    titulo: String,
+    vm: CatalogoViewModel<T>,
+    nombreDe: (T) -> String,
+    posterDe: (T) -> String?,
+    onElegir: (T) -> Unit,
     onVolver: () -> Unit,
 ) {
     BackHandler(onBack = onVolver)
 
     when (val c = vm.categorias) {
-        Carga.Cargando -> Mensaje("Cargando películas…")
-        is Carga.Error -> Mensaje("No se pudieron cargar las películas:\n${c.mensaje}")
+        Carga.Cargando -> Mensaje("Cargando ${titulo.lowercase()}…")
+        is Carga.Error -> Mensaje("No se pudo cargar el catálogo:\n${c.mensaje}")
         is Carga.Listo -> if (c.datos.isEmpty()) {
-            Mensaje("Tu proveedor no tiene películas.")
+            Mensaje("Tu proveedor no tiene ${titulo.lowercase()}.")
         } else {
             Row(Modifier.fillMaxSize().padding(start = 32.dp, top = 32.dp, end = 32.dp)) {
-                ColumnaCategorias(c.datos, vm, Modifier.width(300.dp).fillMaxHeight())
+                ColumnaCategorias(titulo, c.datos, vm, Modifier.width(300.dp).fillMaxHeight())
                 Spacer(Modifier.width(24.dp))
-                GrillaPeliculas(vm, onElegir, Modifier.weight(1f).fillMaxHeight())
+                Grilla(vm, nombreDe, posterDe, onElegir, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -75,7 +80,12 @@ fun PantallaPeliculas(
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun ColumnaCategorias(categorias: List<Categoria>, vm: PeliculasViewModel, modifier: Modifier) {
+private fun <T> ColumnaCategorias(
+    titulo: String,
+    categorias: List<Categoria>,
+    vm: CatalogoViewModel<T>,
+    modifier: Modifier,
+) {
     val indiceElegida = categorias.indexOfFirst { it.id == vm.categoriaElegida?.id }.coerceAtLeast(0)
     val estado = rememberLazyListState(initialFirstVisibleItemIndex = (indiceElegida - 3).coerceAtLeast(0))
     val focoElegida = remember { FocusRequester() }
@@ -91,7 +101,7 @@ private fun ColumnaCategorias(categorias: List<Categoria>, vm: PeliculasViewMode
 
     Column(modifier) {
         Text(
-            "Películas",
+            titulo,
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(start = 12.dp, bottom = 16.dp),
         )
@@ -121,18 +131,24 @@ private fun ColumnaCategorias(categorias: List<Categoria>, vm: PeliculasViewMode
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun GrillaPeliculas(vm: PeliculasViewModel, onElegir: (Pelicula) -> Unit, modifier: Modifier) {
+private fun <T> Grilla(
+    vm: CatalogoViewModel<T>,
+    nombreDe: (T) -> String,
+    posterDe: (T) -> String?,
+    onElegir: (T) -> Unit,
+    modifier: Modifier,
+) {
     Column(modifier) {
         Text(
             vm.categoriaElegida?.nombreLimpio.orEmpty(),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
         )
-        when (val p = vm.peliculas) {
+        when (val p = vm.contenido) {
             Carga.Cargando -> Text("Cargando…", modifier = Modifier.padding(8.dp))
             is Carga.Error -> Text("No se pudo cargar esta categoría:\n${p.mensaje}", modifier = Modifier.padding(8.dp))
             is Carga.Listo -> if (p.datos.isEmpty()) {
-                Text("No hay películas en esta categoría.", modifier = Modifier.padding(8.dp))
+                Text("No hay nada en esta categoría.", modifier = Modifier.padding(8.dp))
             } else {
                 // key(): cada categoría tiene su propia grilla (arranca desde arriba)
                 key(vm.categoriaElegida?.id) {
@@ -148,13 +164,14 @@ private fun GrillaPeliculas(vm: PeliculasViewModel, onElegir: (Pelicula) -> Unit
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                         modifier = Modifier.focusRestorer(),
                     ) {
-                        itemsIndexed(p.datos) { i, pelicula ->
+                        itemsIndexed(p.datos) { i, cosa ->
                             Poster(
-                                pelicula = pelicula,
+                                nombre = nombreDe(cosa),
+                                poster = posterDe(cosa),
                                 onClick = {
                                     vm.indicePoster = i
                                     vm.volviendoDeFicha = true
-                                    onElegir(pelicula)
+                                    onElegir(cosa)
                                 },
                                 modificadorTarjeta = if (volviendo && i == vm.indicePoster) {
                                     Modifier.focusRequester(focoPoster)
@@ -178,7 +195,7 @@ private fun GrillaPeliculas(vm: PeliculasViewModel, onElegir: (Pelicula) -> Unit
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun Poster(pelicula: Pelicula, onClick: () -> Unit, modificadorTarjeta: Modifier) {
+private fun Poster(nombre: String, poster: String?, onClick: () -> Unit, modificadorTarjeta: Modifier) {
     Column(Modifier.fillMaxWidth()) {
         Card(
             onClick = onClick,
@@ -187,14 +204,14 @@ private fun Poster(pelicula: Pelicula, onClick: () -> Unit, modificadorTarjeta: 
             Box(Modifier.fillMaxSize().background(Color(0xFF222222))) {
                 // Si no hay póster (o tarda), al menos se lee el nombre
                 Text(
-                    pelicula.nombreLimpio,
+                    nombre,
                     textAlign = TextAlign.Center,
                     maxLines = 4,
                     color = Color.LightGray,
                     modifier = Modifier.align(Alignment.Center).padding(8.dp),
                 )
                 AsyncImage(
-                    model = pelicula.poster?.takeIf { it.isNotBlank() },
+                    model = poster?.takeIf { it.isNotBlank() },
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -202,7 +219,7 @@ private fun Poster(pelicula: Pelicula, onClick: () -> Unit, modificadorTarjeta: 
             }
         }
         Text(
-            pelicula.nombreLimpio,
+            nombre,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 2,
             modifier = Modifier.padding(top = 8.dp),

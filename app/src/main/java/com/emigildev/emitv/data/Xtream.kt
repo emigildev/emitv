@@ -86,10 +86,51 @@ data class Pelicula(
 ) {
     // "ES - Titanic (1997)" -> "Titanic (1997)"
     val nombreLimpio: String
-        get() = nombre.replace(PREFIJO_IDIOMA, "").trim().ifEmpty { nombre }
+        get() = sinPrefijoIdioma(nombre)
 }
 
 private val PREFIJO_IDIOMA = Regex("^\\s*[A-Za-z]{2,3}\\s*[-|:]\\s+")
+
+fun sinPrefijoIdioma(nombre: String): String = nombre.replace(PREFIJO_IDIOMA, "").trim().ifEmpty { nombre }
+
+// Una serie del catálogo del proveedor (lo que viene en "get_series").
+@Serializable
+data class Serie(
+    @SerialName("series_id") val id: Int,
+    @SerialName("name") val nombre: String,
+    @SerialName("cover") val poster: String? = null,
+    @SerialName("rating") val puntaje: String? = null,
+) {
+    val nombreLimpio: String
+        get() = sinPrefijoIdioma(nombre)
+}
+
+/** Un capítulo de una serie. */
+data class Episodio(
+    val id: String,
+    val temporada: Int,
+    val numero: Int,
+    val titulo: String,
+    val extension: String,
+    val sinopsis: String? = null,
+    val duracion: String? = null,
+)
+
+data class Temporada(val numero: Int, val nombre: String, val episodios: List<Episodio>)
+
+/** La ficha de una serie, con todas sus temporadas y capítulos. */
+data class FichaSerie(
+    val sinopsis: String? = null,
+    val reparto: String? = null,
+    val genero: String? = null,
+    val anio: String? = null,
+    val puntaje: String? = null,
+    val fondo: String? = null,
+    val temporadas: List<Temporada> = emptyList(),
+) {
+    /** Todos los capítulos en orden (temporada 1 cap. 1, 2, 3… temporada 2 cap. 1…). */
+    val todos: List<Episodio> get() = temporadas.flatMap { it.episodios }
+}
 
 /** La ficha de una película: todo lo que se muestra antes de verla. Cualquier dato puede faltar. */
 data class FichaPelicula(
@@ -156,6 +197,29 @@ interface XtreamApi {
         @Query("password") clave: String,
         @Query("vod_id") peliculaId: Int,
         @Query("action") accion: String = "get_vod_info",
+    ): JsonElement
+
+    @GET("player_api.php")
+    suspend fun categoriasSeries(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("action") accion: String = "get_series_categories",
+    ): List<Categoria>
+
+    @GET("player_api.php")
+    suspend fun series(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("category_id") categoriaId: String,
+        @Query("action") accion: String = "get_series",
+    ): List<Serie>
+
+    @GET("player_api.php")
+    suspend fun infoSerie(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("series_id") serieId: Int,
+        @Query("action") accion: String = "get_series_info",
     ): JsonElement
 
     // Lo que dan ahora y lo que sigue en UN canal (los próximos "limite" programas).
@@ -269,6 +333,27 @@ object Xtream {
         return "${normalizar(c.url)}/movie/${c.usuario}/${c.clave}/${pelicula.id}.$extension"
     }
 
+    // ---------- Series ----------
+
+    suspend fun categoriasSeries(): List<Categoria> =
+        api().categoriasSeries(cfg().usuario, cfg().clave)
+            .filterNot { ADULTOS.containsMatchIn(it.nombre) }
+
+    suspend fun series(categoriaId: String): List<Serie> =
+        api().series(cfg().usuario, cfg().clave, categoriaId)
+
+    // Las fichas de series ya pedidas (al volver de ver un capítulo no hace falta pedirla otra vez)
+    private val fichasSeries = mutableMapOf<Int, FichaSerie>()
+
+    suspend fun fichaSerie(id: Int): FichaSerie =
+        fichasSeries[id] ?: leerFichaSerie(api().infoSerie(cfg().usuario, cfg().clave, id))
+            .also { if (it.temporadas.isNotEmpty()) fichasSeries[id] = it }
+
+    fun urlEpisodio(episodio: Episodio): String {
+        val c = cfg()
+        return "${normalizar(c.url)}/series/${c.usuario}/${c.clave}/${episodio.id}.${episodio.extension}"
+    }
+
     private val ADULTOS = Regex("(?i)(xxx|adult|porn|\\+ ?18|18 ?\\+)")
 
     // Saca de la respuesta de get_vod_info lo que nos interesa, venga como venga.
@@ -298,6 +383,72 @@ object Xtream {
             puntaje = texto("rating"),
             fondo = fondo ?: texto("cover_big", "movie_image"),
         )
+    }
+
+    // get_series_info: datos de la serie + capítulos agrupados por temporada.
+    // Los capítulos a veces vienen como {"1": [...], "2": [...]} y a veces como [[...], [...]].
+    private fun leerFichaSerie(respuesta: JsonElement): FichaSerie {
+        val raiz = respuesta as? JsonObject ?: return FichaSerie()
+        val info = raiz["info"] as? JsonObject
+
+        fun JsonObject.texto(vararg claves: String): String? = claves.firstNotNullOfOrNull { clave ->
+            (this[clave] as? JsonPrimitive)?.contentOrNull?.trim()
+                ?.takeIf { it.isNotEmpty() && it != "null" && it != "0" }
+        }
+
+        val listas: List<JsonArray> = when (val e = raiz["episodes"]) {
+            is JsonObject -> e.values.filterIsInstance<JsonArray>()
+            is JsonArray -> if (e.all { it is JsonObject }) listOf(e) else e.filterIsInstance<JsonArray>()
+            else -> emptyList()
+        }
+        val episodios = listas.flatMap { it.filterIsInstance<JsonObject>() }.mapNotNull { ep ->
+            val id = ep.texto("id") ?: return@mapNotNull null
+            val datos = ep["info"] as? JsonObject
+            val numero = ep.texto("episode_num")?.toIntOrNull() ?: 0
+            Episodio(
+                id = id,
+                temporada = ep.texto("season")?.toIntOrNull() ?: 1,
+                numero = numero,
+                titulo = tituloEpisodio(ep.texto("title"), numero),
+                extension = ep.texto("container_extension") ?: "mp4",
+                sinopsis = datos?.texto("plot", "description"),
+                duracion = datos?.texto("duration")?.let { duracionLegible(it) },
+            )
+        }
+
+        // Los nombres de las temporadas (si el proveedor los manda)
+        val nombres = (raiz["seasons"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+            .mapNotNull { t ->
+                val n = t.texto("season_number")?.toIntOrNull() ?: return@mapNotNull null
+                n to (t.texto("name") ?: "Temporada $n")
+            }.toMap()
+
+        val temporadas = episodios
+            .groupBy { it.temporada }
+            .toSortedMap()
+            .map { (n, eps) -> Temporada(n, nombres[n] ?: "Temporada $n", eps.sortedBy { it.numero }) }
+
+        val fondo = when (val b = info?.get("backdrop_path")) {
+            is JsonArray -> (b.firstOrNull() as? JsonPrimitive)?.contentOrNull
+            is JsonPrimitive -> b.contentOrNull
+            else -> null
+        }?.takeIf { it.isNotBlank() }
+
+        return FichaSerie(
+            sinopsis = info?.texto("plot", "description"),
+            reparto = info?.texto("cast", "actors"),
+            genero = info?.texto("genre"),
+            anio = info?.texto("releaseDate", "release_date", "releasedate")?.take(4),
+            puntaje = info?.texto("rating"),
+            fondo = fondo ?: info?.texto("cover"),
+            temporadas = temporadas,
+        )
+    }
+
+    // "Breaking Bad - S01E03 - ...And the Bag's in the River" -> "...And the Bag's in the River"
+    private fun tituloEpisodio(titulo: String?, numero: Int): String {
+        val limpio = titulo?.replace(Regex("^.*?S\\d+\\s*E\\d+\\s*[-–:]?\\s*", RegexOption.IGNORE_CASE), "")?.trim()
+        return limpio?.takeIf { it.isNotEmpty() } ?: "Capítulo $numero"
     }
 
     // "01:52:10" -> "1 h 52 min"

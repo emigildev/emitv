@@ -60,7 +60,7 @@ private const val MS_ADELANTE = 30_000L
 private const val MS_CONTROLES = 4000L
 
 /**
- * Reproductor de películas (y más adelante, capítulos):
+ * Reproductor de películas y capítulos:
  *  OK = pausa / seguir · ⬅️ 10 s atrás · ➡️ 30 s adelante · ⬇️ audio y subtítulos · Atrás = salir.
  * Recuerda hasta dónde viste.
  */
@@ -72,6 +72,7 @@ fun ReproductorVod(
     claveProgreso: String,
     desde: Long,
     onSalir: () -> Unit,
+    onTerminar: (() -> Unit)? = null,   // series: al terminar, el capítulo siguiente
 ) {
     val context = LocalContext.current
     val progreso = remember { Progreso(context) }
@@ -119,8 +120,8 @@ fun ReproductorVod(
             override fun onPlaybackStateChanged(state: Int) {
                 cargando = state == Player.STATE_BUFFERING
                 if (state == Player.STATE_ENDED) {
-                    guardarProgreso()   // terminada: se borra del "seguir viendo"
-                    onSalir()
+                    guardarProgreso()   // terminado: queda como visto
+                    (onTerminar ?: onSalir)()
                 }
             }
             override fun onIsPlayingChanged(isPlaying: Boolean) {

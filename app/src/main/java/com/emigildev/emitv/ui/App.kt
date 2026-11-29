@@ -15,8 +15,11 @@ import com.emigildev.emitv.data.Actualizacion
 import com.emigildev.emitv.data.Config
 import com.emigildev.emitv.data.ConfigRepo
 import com.emigildev.emitv.data.Modo
+import androidx.compose.runtime.key
+import com.emigildev.emitv.data.Episodio
 import com.emigildev.emitv.data.Pelicula
 import com.emigildev.emitv.data.Progreso
+import com.emigildev.emitv.data.Serie
 import com.emigildev.emitv.data.Xtream
 import kotlinx.coroutines.delay
 
@@ -28,6 +31,14 @@ private sealed interface Pantalla {
     data object Peliculas : Pantalla
     data class Ficha(val pelicula: Pelicula) : Pantalla
     data class VerPelicula(val pelicula: Pelicula, val desde: Long) : Pantalla
+    data object Series : Pantalla
+    data class FichaDeSerie(val serie: Serie) : Pantalla
+    data class VerEpisodio(
+        val serie: Serie,
+        val episodios: List<Episodio>,   // todos los de la serie, en orden
+        val indice: Int,                 // cuál de ellos
+        val desde: Long,
+    ) : Pantalla
 }
 
 @Composable
@@ -38,6 +49,7 @@ fun App() {
     // Al arrancar: leer la configuración guardada y, si hay, aplicarla.
     var config by remember { mutableStateOf(repo.leer()?.also { Xtream.configurar(it) }) }
     var pantalla by remember { mutableStateOf<Pantalla>(Pantalla.Tv) }
+    val progreso = remember { Progreso(context.applicationContext) }
 
     // Un solo lugar para cambiar la configuración: guarda, aplica y actualiza la pantalla.
     fun actualizar(nueva: Config?) {
@@ -99,6 +111,7 @@ fun App() {
         Pantalla.Menu -> MenuInicio(
             onTv = { pantalla = Pantalla.Tv },
             onPeliculas = { pantalla = Pantalla.Peliculas },
+            onSeries = { pantalla = Pantalla.Series },
             onAjustes = {
                 config = repo.leer()
                 pantalla = Pantalla.Ajustes(volverA = Pantalla.Menu)
@@ -116,8 +129,13 @@ fun App() {
             onVolver = { pantalla = p.volverA },
         )
 
-        Pantalla.Peliculas -> PantallaPeliculas(
-            vm = viewModel(key = "peliculas|$claveCuenta"),
+        Pantalla.Peliculas -> PantallaCatalogo(
+            titulo = "Películas",
+            vm = viewModel(key = "peliculas|$claveCuenta") {
+                CatalogoViewModel<Pelicula>(Xtream::categoriasPeliculas, Xtream::peliculas)
+            },
+            nombreDe = { it.nombreLimpio },
+            posterDe = { it.poster },
             onElegir = { pantalla = Pantalla.Ficha(it) },
             onVolver = { pantalla = Pantalla.Menu },
         )
@@ -135,5 +153,50 @@ fun App() {
             desde = p.desde,
             onSalir = { pantalla = Pantalla.Ficha(p.pelicula) },
         )
+
+        Pantalla.Series -> PantallaCatalogo(
+            titulo = "Series",
+            vm = viewModel(key = "series|$claveCuenta") {
+                CatalogoViewModel<Serie>(Xtream::categoriasSeries, Xtream::series)
+            },
+            nombreDe = { it.nombreLimpio },
+            posterDe = { it.poster },
+            onElegir = { pantalla = Pantalla.FichaDeSerie(it) },
+            onVolver = { pantalla = Pantalla.Menu },
+        )
+
+        is Pantalla.FichaDeSerie -> PantallaSerie(
+            serie = p.serie,
+            onVer = { episodios, indice, desde ->
+                pantalla = Pantalla.VerEpisodio(p.serie, episodios, indice, desde)
+            },
+            onVolver = { pantalla = Pantalla.Series },
+        )
+
+        is Pantalla.VerEpisodio -> {
+            val episodio = p.episodios[p.indice]
+            // Recordar cuál fue el último capítulo que pusiste de esta serie
+            LaunchedEffect(episodio.id) { progreso.marcarUltimoEpisodio(p.serie.id, episodio.id) }
+            // key: cada capítulo tiene su propio reproductor (y guarda su propio progreso)
+            key(episodio.id) {
+                ReproductorVod(
+                    titulo = "${p.serie.nombreLimpio} · T${episodio.temporada} E${episodio.numero} · ${episodio.titulo}",
+                    url = Xtream.urlEpisodio(episodio),
+                    claveProgreso = Progreso.claveEpisodio(episodio.id),
+                    desde = p.desde,
+                    onSalir = { pantalla = Pantalla.FichaDeSerie(p.serie) },
+                    onTerminar = {
+                        // Terminó: el capítulo siguiente (si hay), desde donde lo hayas dejado
+                        val siguiente = p.indice + 1
+                        pantalla = if (siguiente < p.episodios.size) {
+                            val desde = progreso.posicion(Progreso.claveEpisodio(p.episodios[siguiente].id))
+                            Pantalla.VerEpisodio(p.serie, p.episodios, siguiente, desde)
+                        } else {
+                            Pantalla.FichaDeSerie(p.serie)
+                        }
+                    },
+                )
+            }
+        }
     }
 }
