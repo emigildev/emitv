@@ -17,6 +17,8 @@ import com.emigildev.emitv.data.ConfigRepo
 import com.emigildev.emitv.data.Modo
 import androidx.compose.runtime.key
 import com.emigildev.emitv.data.Episodio
+import com.emigildev.emitv.data.FuenteGitHub
+import com.emigildev.emitv.data.ordenarCategorias
 import com.emigildev.emitv.data.Pelicula
 import com.emigildev.emitv.data.Progreso
 import com.emigildev.emitv.data.Serie
@@ -50,6 +52,16 @@ fun App() {
     var config by remember { mutableStateOf(repo.leer()?.also { Xtream.configurar(it) }) }
     var pantalla by remember { mutableStateOf<Pantalla>(Pantalla.Tv) }
     val progreso = remember { Progreso(context.applicationContext) }
+    // De acá sale el orden de las categorías de películas y series (página de curación)
+    val fuente = remember { FuenteGitHub(context.applicationContext) }
+    // Si todavía no publicaste categorías (o no hay internet ni copia guardada): null = como vienen
+    suspend fun curacion() = try {
+        fuente.obtenerCategorias()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
 
     // Un solo lugar para cambiar la configuración: guarda, aplica y actualiza la pantalla.
     fun actualizar(nueva: Config?) {
@@ -132,7 +144,10 @@ fun App() {
         Pantalla.Peliculas -> PantallaCatalogo(
             titulo = "Películas",
             vm = viewModel(key = "peliculas|$claveCuenta") {
-                CatalogoViewModel<Pelicula>(Xtream::categoriasPeliculas, Xtream::peliculas)
+                CatalogoViewModel<Pelicula>(
+                    pedirCategorias = { ordenarCategorias(Xtream.categoriasPeliculas(), curacion()?.peliculas) },
+                    pedirContenido = Xtream::peliculas,
+                )
             },
             nombreDe = { it.nombreLimpio },
             posterDe = { it.poster },
@@ -157,7 +172,10 @@ fun App() {
         Pantalla.Series -> PantallaCatalogo(
             titulo = "Series",
             vm = viewModel(key = "series|$claveCuenta") {
-                CatalogoViewModel<Serie>(Xtream::categoriasSeries, Xtream::series)
+                CatalogoViewModel<Serie>(
+                    pedirCategorias = { ordenarCategorias(Xtream.categoriasSeries(), curacion()?.series) },
+                    pedirContenido = Xtream::series,
+                )
             },
             nombreDe = { it.nombreLimpio },
             posterDe = { it.poster },

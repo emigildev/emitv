@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1115">
   <title>EmiTV · Curación</title>
-    <link rel="stylesheet" href="estilos.css?v=9">
+    <link rel="stylesheet" href="estilos.css?v=10">
 </head>
 <body data-vista="lista">
 
@@ -25,6 +25,7 @@
   <nav class="navegacion">
     <button class="nav-boton" data-ir="lista"><span class="nav-icono">📺</span><span>Mi lista</span></button>
     <button class="nav-boton" data-ir="catalogo"><span class="nav-icono">🔎</span><span>Catálogo</span></button>
+    <button class="nav-boton" data-ir="categorias"><span class="nav-icono">🎬</span><span>Pelis y series</span></button>
     <button class="nav-boton" data-ir="ajustes"><span class="nav-icono">⚙️</span><span>Ajustes</span></button>
   </nav>
 
@@ -69,6 +70,37 @@
       </div>
       <ul id="avisos"></ul>
       <ul id="mi-lista"></ul>
+    </section>
+
+    <!-- ========== Películas y series: categorías ========== -->
+    <section id="vista-categorias" class="vista tarjeta">
+      <div class="encabezado-lista">
+        <h2>Películas y series</h2>
+        <div class="pestanas">
+          <button id="pestana-cat-peliculas" class="pestana">Películas</button>
+          <button id="pestana-cat-series" class="pestana">Series</button>
+        </div>
+      </div>
+      <p class="ayuda">
+        Ordená las categorías como querés verlas en la tele, cambiales el nombre u ocultá las que no te interesan.
+        Si el proveedor agrega categorías nuevas, aparecen solas al final.
+      </p>
+      <details id="cargar-categorias">
+        <summary>Cargar categorías del proveedor</summary>
+        <p class="ayuda">
+          Igual que con los canales: abrí en el navegador la dirección de tu servicio con
+          <code>action=get_vod_categories</code> (películas) o <code>action=get_series_categories</code> (series),
+          guardá lo que aparece como archivo <code>.json</code> y cargalo acá.
+          Si ya tenías categorías ordenadas, se respeta tu orden.
+        </p>
+        <label class="campo-archivo">Categorías de películas <input type="file" id="archivo-cat-peliculas" accept=".json,application/json"></label>
+        <label class="campo-archivo">Categorías de series <input type="file" id="archivo-cat-series" accept=".json,application/json"></label>
+      </details>
+      <div class="fila fila-publicar-categorias">
+        <span id="pendiente-categorias" class="pildora" hidden>● Sin publicar</span>
+        <button id="boton-publicar-categorias" class="primario">⬆ Publicar categorías</button>
+      </div>
+      <ul id="lista-categorias-vod"></ul>
     </section>
 
     <!-- ========== Ajustes ========== -->
@@ -190,6 +222,7 @@
   <!-- Mensaje flotante (aparece unos segundos) -->
   <div id="notificacion" role="status" hidden></div>
 
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=10"></script>
+    <script src="categorias.js?v=10"></script>
 </body>
 </html>

@@ -107,7 +107,8 @@ ul { list-style: none; margin: 0; padding: 0; }
 main { padding: 12px; }
 .vista { display: none; }
 body[data-vista="lista"] #vista-lista,
-body[data-vista="catalogo"] #vista-catalogo { display: block; }
+body[data-vista="catalogo"] #vista-catalogo,
+body[data-vista="categorias"] #vista-categorias { display: block; }
 body[data-vista="ajustes"] #vista-ajustes { display: grid; gap: 12px; }
 
 .tarjeta {
@@ -414,6 +415,7 @@ button.con-respaldos { border-color: var(--acento); color: var(--acento); }
   body[data-vista="lista"] #vista-catalogo,
   body[data-vista="catalogo"] #vista-lista { display: block; }
   body[data-vista="ajustes"] #vista-ajustes { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  #vista-categorias { grid-column: 1 / -1; max-width: 900px; width: 100%; justify-self: center; }
 
   /* Cada columna con su propio scroll */
   #vista-catalogo, #vista-lista { max-height: calc(100vh - 140px); overflow-y: auto; }
@@ -433,4 +435,61 @@ button.con-respaldos { border-color: var(--acento); color: var(--acento); }
 #mi-lista > li.recien-movido {
   background: rgba(96, 165, 250, 0.18);
   transition: background 0.3s;
+}
+
+/* ---------- Películas y series: categorías ---------- */
+#cargar-categorias { margin: 10px 0; }
+#cargar-categorias summary { cursor: pointer; color: var(--acento); margin-bottom: 8px; }
+#cargar-categorias .ayuda { margin: 8px 0; }
+.fila-publicar-categorias { justify-content: flex-end; align-items: center; margin: 10px 0; }
+#lista-categorias-vod { list-style: none; padding: 0; margin: 0; }
+#lista-categorias-vod > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--borde);
+}
+#lista-categorias-vod > li.vacia { color: var(--suave); border: none; display: block; }
+#lista-categorias-vod > li.oculta .textos { opacity: 0.45; }
+#lista-categorias-vod > li.arrastrando { opacity: 0.4; }
+#lista-categorias-vod > li.destino { box-shadow: inset 0 3px 0 var(--acento); }
+#lista-categorias-vod > li.recien-movido { background: rgba(96, 165, 250, 0.18); transition: background 0.3s; }
+#lista-categorias-vod .textos { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#lista-categorias-vod .textos small { color: var(--suave); font-size: 0.75rem; padding-left: 8px; }
+#lista-categorias-vod input.nombre {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font: inherit;
+  min-width: 0;
+}
+#lista-categorias-vod input.nombre::placeholder { color: var(--texto); opacity: 0.8; }
+#lista-categorias-vod input.nombre:hover, #lista-categorias-vod input.nombre:focus {
+  border-color: var(--borde); background: var(--fondo); outline: none;
+}
+#lista-categorias-vod input.numero {
+  flex: none;
+  width: 3.2em;
+  text-align: center;
+  color: var(--suave);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px 2px;
+  -moz-appearance: textfield;
+}
+#lista-categorias-vod input.numero::-webkit-inner-spin-button,
+#lista-categorias-vod input.numero::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#lista-categorias-vod input.numero:hover, #lista-categorias-vod input.numero:focus {
+  border-color: var(--acento); color: var(--texto); outline: none;
+}
+#lista-categorias-vod .acciones { display: flex; gap: 6px; flex-basis: 100%; justify-content: flex-end; }
+.boton-oculta { color: var(--suave); }
+.boton-visible { color: var(--acento); border-color: var(--acento); }
+@media (min-width: 900px) {
+  #lista-categorias-vod .acciones { flex-basis: auto; }   /* en la PC, todo en un renglón */
 }

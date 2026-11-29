@@ -18,6 +18,9 @@ interface FuenteRemota {
     suspend fun obtenerLista(): ListaRemota
     suspend fun obtenerConfig(): ConfigRemota
 
+    /** Orden, nombres y categorías ocultas de películas y series. */
+    suspend fun obtenerCategorias(): CategoriasRemotas
+
     /** Una "huella" por archivo: si alguna cambia, hay algo nuevo para descargar. */
     suspend fun huellas(): Map<String, String>
 }
@@ -31,6 +34,9 @@ class FuenteGitHub(context: Context) : FuenteRemota {
 
     override suspend fun obtenerConfig(): ConfigRemota =
         obtener("datos/config.json", ConfigRemota.serializer())
+
+    override suspend fun obtenerCategorias(): CategoriasRemotas =
+        obtener("datos/categorias.json", CategoriasRemotas.serializer())
 
     // Las huellas (sha) de los archivos de datos/, SIN descargar su contenido: un pedido chiquito.
     override suspend fun huellas(): Map<String, String> = withContext(Dispatchers.IO) {
