@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-11-29T06:39:09.915Z",
+ "actualizado": "2026-11-29T06:41:37.265Z",
  "peliculas": [
   {
    "id": "94",
@@ -263,6 +263,46 @@
  ],
  "series": [
   {
+   "id": "67",
+   "nombre": "Prime Video",
+   "original": "✴️ *Amazon Prime Video*"
+  },
+  {
+   "id": "140",
+   "nombre": "Apple TV",
+   "original": "✴️ *Apple TV *"
+  },
+  {
+   "id": "85",
+   "nombre": "Disney+",
+   "original": "✴️ *Disney*"
+  },
+  {
+   "id": "70",
+   "nombre": "HBO",
+   "original": "✴️ *HBO*"
+  },
+  {
+   "id": "139",
+   "nombre": "Hulu",
+   "original": "✴️ *Hulu*"
+  },
+  {
+   "id": "63",
+   "nombre": "Netflix",
+   "original": "✴️ *Netflix*"
+  },
+  {
+   "id": "200",
+   "nombre": "Paramount+",
+   "original": "✴️ \"Paramount\""
+  },
+  {
+   "id": "174",
+   "nombre": "Star+",
+   "original": "✴️ *STAR+*"
+  },
+  {
    "id": "231",
    "original": "⭐ ULTIMAS AGREGADAS ⭐"
   },
@@ -281,34 +321,6 @@
   {
    "id": "398",
    "original": "⚡ TOP MÁS VISTAS ⚡"
-  },
-  {
-   "id": "63",
-   "original": "✴️ *Netflix*"
-  },
-  {
-   "id": "67",
-   "original": "✴️ *Amazon Prime Video*"
-  },
-  {
-   "id": "70",
-   "original": "✴️ *HBO*"
-  },
-  {
-   "id": "85",
-   "original": "✴️ *Disney*"
-  },
-  {
-   "id": "200",
-   "original": "✴️ \"Paramount\""
-  },
-  {
-   "id": "140",
-   "original": "✴️ *Apple TV *"
-  },
-  {
-   "id": "174",
-   "original": "✴️ *STAR+*"
   },
   {
    "id": "101",
@@ -361,10 +373,6 @@
   {
    "id": "126",
    "original": "✴️ *Medicina*"
-  },
-  {
-   "id": "139",
-   "original": "✴️ *Hulu*"
   },
   {
    "id": "158",
