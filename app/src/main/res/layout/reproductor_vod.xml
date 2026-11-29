@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reproductor de películas: con SurfaceView (recorta bien los bordes de los videos 4K) -->
+<androidx.media3.ui.PlayerView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusable="false"
+    android:keepScreenOn="true"
+    app:surface_type="surface_view"
+    app:use_controller="false"
+    app:shutter_background_color="@android:color/black" />

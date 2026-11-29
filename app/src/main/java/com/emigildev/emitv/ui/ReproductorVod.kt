@@ -220,7 +220,7 @@ fun ReproductorVod(
     ) {
         AndroidView(
             factory = { ctx ->
-                val vista = LayoutInflater.from(ctx).inflate(R.layout.reproductor, null) as PlayerView
+                val vista = LayoutInflater.from(ctx).inflate(R.layout.reproductor_vod, null) as PlayerView
                 vista.player = player
                 vista.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f)
                 vista
