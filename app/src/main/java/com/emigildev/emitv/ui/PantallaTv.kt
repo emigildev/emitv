@@ -56,7 +56,6 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
-import androidx.media3.ui.SubtitleView
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -467,8 +466,7 @@ fun Reproductor(
                 factory = { ctx ->
                     val vista = LayoutInflater.from(ctx).inflate(R.layout.reproductor, null) as PlayerView
                     vista.player = player
-                    // Subtítulos un poco más grandes que lo normal: se leen de lejos
-                    vista.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f)
+                    EstiloSubtitulos.aplicar(ctx, vista.subtitleView)   // tamaño, color y fondo elegidos en Ajustes
                     vista
                 },
                 modifier = Modifier.fillMaxSize(),

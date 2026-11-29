@@ -98,6 +98,9 @@ fun PantallaAjustes(
             )
 
             Spacer(Modifier.height(8.dp))
+            OpcionesSubtitulos()
+
+            Spacer(Modifier.height(8.dp))
             Text("Avanzado", style = MaterialTheme.typography.titleMedium)
             ListItem(
                 selected = config.diagnostico,

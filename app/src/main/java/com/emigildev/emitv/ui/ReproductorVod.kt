@@ -47,7 +47,6 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
-import androidx.media3.ui.SubtitleView
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.emigildev.emitv.R
@@ -223,7 +222,7 @@ fun ReproductorVod(
             factory = { ctx ->
                 val vista = LayoutInflater.from(ctx).inflate(R.layout.reproductor_vod, null) as PlayerView
                 vista.player = player
-                vista.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * 1.25f)
+                EstiloSubtitulos.aplicar(ctx, vista.subtitleView)   // tamaño, color y fondo elegidos en Ajustes
                 vista
             },
             modifier = Modifier.fillMaxSize(),
