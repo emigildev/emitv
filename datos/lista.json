@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-29T19:28:09.545Z",
+  "actualizado": "2026-11-29T19:28:41.339Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -175,9 +175,15 @@
       "tipo": "youtube",
       "nombre": "El Destape",
       "logo": "https://i.ytimg.com/vi/4-9BvD4kBTc/hqdefault.jpg",
-      "canal": "UC5wAqJ9NF0fpGH9dVf3h6HA",
+      "canal": "@ElDestapeTV",
       "video": "4-9BvD4kBTc",
       "respaldos": [
+        {
+          "tipo": "youtube",
+          "canal": "UC5wAqJ9NF0fpGH9dVf3h6HA",
+          "video": "4-9BvD4kBTc",
+          "nombre": "El Destape"
+        },
         {
           "tipo": "youtube",
           "video": "4-9BvD4kBTc",
