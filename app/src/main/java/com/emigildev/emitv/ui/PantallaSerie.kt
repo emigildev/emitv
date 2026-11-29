@@ -39,6 +39,7 @@ import com.emigildev.emitv.data.Episodio
 import com.emigildev.emitv.data.FichaSerie
 import com.emigildev.emitv.data.Progreso
 import com.emigildev.emitv.data.Serie
+import com.emigildev.emitv.data.jsonLista
 import com.emigildev.emitv.data.Xtream
 
 /**
@@ -140,12 +141,21 @@ private fun ContenidoSerie(
             }
             ficha.reparto?.let { Text("Reparto: $it", color = Color.LightGray, maxLines = 2) }
 
-            Button(
-                onClick = { onVer(todos, sugerido, desdeSugerido) },
-                modifier = Modifier.padding(top = 16.dp).focusRequester(foco),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(top = 16.dp),
             ) {
-                val cual = "T${episodioSugerido.temporada} E${episodioSugerido.numero}"
-                Text(if (desdeSugerido > 0) "▶  Seguir $cual desde ${tiempo(desdeSugerido)}" else "▶  Ver $cual")
+                Button(
+                    onClick = { onVer(todos, sugerido, desdeSugerido) },
+                    modifier = Modifier.focusRequester(foco),
+                ) {
+                    val cual = "T${episodioSugerido.temporada} E${episodioSugerido.numero}"
+                    Text(if (desdeSugerido > 0) "▶  Seguir $cual desde ${tiempo(desdeSugerido)}" else "▶  Ver $cual")
+                }
+                BotonFavorito(
+                    clave = Progreso.claveSerie(serie.id),
+                    datos = { jsonLista.encodeToString(Serie.serializer(), serie) },
+                )
             }
         }
 

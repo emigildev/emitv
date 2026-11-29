@@ -2,6 +2,18 @@ package com.emigildev.emitv.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,6 +74,8 @@ fun <T> PantallaCatalogo(
     onVolver: () -> Unit,
 ) {
     BackHandler(onBack = onVolver)
+    // Al volver (de una ficha o de ver algo), "Seguir viendo" y "Mis favoritos" pueden haber cambiado
+    LaunchedEffect(Unit) { vm.refrescarEspeciales() }
 
     when (val c = vm.categorias) {
         Carga.Cargando -> Mensaje("Cargando ${titulo.lowercase()}…")
@@ -144,11 +158,27 @@ private fun <T> Grilla(
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
         )
+        val idElegida = vm.categoriaElegida?.id
+        if (idElegida == ID_BUSCAR) CampoBusqueda(vm)
+
         when (val p = vm.contenido) {
-            Carga.Cargando -> Text("Cargando…", modifier = Modifier.padding(8.dp))
+            Carga.Cargando -> Text(
+                if (idElegida == ID_BUSCAR) "Buscando en todo el catálogo… (la primera vez tarda un poco)" else "Cargando…",
+                modifier = Modifier.padding(8.dp),
+            )
             is Carga.Error -> Text("No se pudo cargar esta categoría:\n${p.mensaje}", modifier = Modifier.padding(8.dp))
             is Carga.Listo -> if (p.datos.isEmpty()) {
-                Text("No hay nada en esta categoría.", modifier = Modifier.padding(8.dp))
+                Text(
+                    when {
+                        idElegida == ID_BUSCAR && vm.textoBuscado.trim().length < 2 ->
+                            "Escribí el nombre de lo que buscás (al menos 2 letras)."
+                        idElegida == ID_BUSCAR -> "No encontré nada con “${vm.textoBuscado.trim()}”."
+                        idElegida == ID_SEGUIR -> "No tenés nada a medias."
+                        idElegida == ID_FAVORITOS -> "Todavía no tenés favoritos. Agregalos con ☆ desde la ficha."
+                        else -> "No hay nada en esta categoría."
+                    },
+                    modifier = Modifier.padding(8.dp),
+                )
             } else {
                 // key(): cada categoría tiene su propia grilla (arranca desde arriba)
                 key(vm.categoriaElegida?.id) {
@@ -225,4 +255,42 @@ private fun Poster(nombre: String, poster: String?, onClick: () -> Unit, modific
             modifier = Modifier.padding(top = 8.dp),
         )
     }
+}
+
+/**
+ * El campo para buscar. En la tele: pararse encima y apretar OK abre el teclado
+ * (y el teclado suele tener micrófono para dictar). "Buscar" en el teclado baja a los resultados.
+ */
+@Composable
+private fun <T> CampoBusqueda(vm: CatalogoViewModel<T>) {
+    val teclado = LocalSoftwareKeyboardController.current
+    val foco = LocalFocusManager.current
+    var enfocado by remember { mutableStateOf(false) }
+
+    BasicTextField(
+        value = vm.textoBuscado,
+        onValueChange = vm::buscar,
+        singleLine = true,
+        textStyle = TextStyle(color = Color.White, fontSize = 22.sp),
+        cursorBrush = SolidColor(Color.White),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = {
+            teclado?.hide()
+            foco.moveFocus(FocusDirection.Down)   // a los resultados
+        }),
+        decorationBox = { campo ->
+            Box {
+                if (vm.textoBuscado.isEmpty()) {
+                    Text("Nombre de la película o serie…", color = Color.Gray, fontSize = 22.sp)
+                }
+                campo()
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .onFocusChanged { enfocado = it.isFocused }
+            .border(2.dp, if (enfocado) Color.White else Color.Gray, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    )
 }

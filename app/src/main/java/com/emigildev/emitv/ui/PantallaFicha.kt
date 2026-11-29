@@ -34,6 +34,8 @@ import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.emigildev.emitv.data.FichaPelicula
+import com.emigildev.emitv.data.Favoritos
+import com.emigildev.emitv.data.jsonLista
 import com.emigildev.emitv.data.Pelicula
 import com.emigildev.emitv.data.Progreso
 import com.emigildev.emitv.data.Xtream
@@ -147,9 +149,24 @@ fun PantallaFicha(
                             Text("▶  Ver")
                         }
                     }
+                    BotonFavorito(
+                        clave = Progreso.clavePelicula(pelicula.id),
+                        datos = { jsonLista.encodeToString(Pelicula.serializer(), pelicula) },
+                    )
                 }
             }
         }
+    }
+}
+
+/** ☆ / ★: agregar o sacar de "Mis favoritos" (lo usan la ficha de película y la de serie). */
+@Composable
+fun BotonFavorito(clave: String, datos: () -> String) {
+    val context = LocalContext.current
+    val favoritos = remember { Favoritos(context) }
+    var es by remember(clave) { mutableStateOf(favoritos.es(clave)) }
+    OutlinedButton(onClick = { es = favoritos.alternar(clave, datos()) }) {
+        Text(if (es) "★  En Mis favoritos" else "☆  Agregar a Mis favoritos")
     }
 }
 

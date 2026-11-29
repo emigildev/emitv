@@ -38,11 +38,43 @@ class Progreso(context: Context) {
         prefs.edit { putString("ultimo_serie_$serieId", episodioId) }
     }
 
+    // ---------- "Seguir viendo": lo que pusiste hace poco ----------
+
+    /** Guarda los datos de lo que empezaste a ver (en texto JSON) y cuándo. */
+    fun recordar(clave: String, datos: String) {
+        prefs.edit {
+            putString("datos_$clave", datos)
+            putLong("fecha_$clave", System.currentTimeMillis())
+        }
+    }
+
+    /**
+     * Lo que pusiste hace poco (clave y datos), lo más reciente primero.
+     * "tipo" es el comienzo de la clave: "pelicula_" o "serie_".
+     */
+    fun recientes(tipo: String, dias: Int = 60): List<Pair<String, String>> {
+        val desde = System.currentTimeMillis() - dias * 24L * 60 * 60_000
+        return prefs.all.keys
+            .filter { it.startsWith("datos_$tipo") }
+            .map { it.removePrefix("datos_") }
+            .filter { prefs.getLong("fecha_$it", 0L) >= desde }
+            .sortedByDescending { prefs.getLong("fecha_$it", 0L) }
+            .mapNotNull { clave -> prefs.getString("datos_$clave", null)?.let { clave to it } }
+    }
+
+    fun olvidar(clave: String) {
+        prefs.edit {
+            remove("datos_$clave")
+            remove("fecha_$clave")
+        }
+    }
+
     companion object {
         private const val MS_MINIMO = 60_000L     // menos de 1 minuto: no vale la pena recordarlo
         private const val PARTE_VISTA = 0.95      // pasado el 95 %, lo damos por visto
 
         fun clavePelicula(id: Int) = "pelicula_$id"
         fun claveEpisodio(id: String) = "episodio_$id"
+        fun claveSerie(id: Int) = "serie_$id"
     }
 }

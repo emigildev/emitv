@@ -17,7 +17,9 @@ import com.emigildev.emitv.data.ConfigRepo
 import com.emigildev.emitv.data.Modo
 import androidx.compose.runtime.key
 import com.emigildev.emitv.data.Episodio
+import com.emigildev.emitv.data.Favoritos
 import com.emigildev.emitv.data.FuenteGitHub
+import com.emigildev.emitv.data.jsonLista
 import com.emigildev.emitv.data.ordenarCategorias
 import com.emigildev.emitv.data.Pelicula
 import com.emigildev.emitv.data.Progreso
@@ -52,6 +54,7 @@ fun App() {
     var config by remember { mutableStateOf(repo.leer()?.also { Xtream.configurar(it) }) }
     var pantalla by remember { mutableStateOf<Pantalla>(Pantalla.Tv) }
     val progreso = remember { Progreso(context.applicationContext) }
+    val favoritos = remember { Favoritos(context.applicationContext) }
     // De acá sale el orden de las categorías de películas y series (página de curación)
     val fuente = remember { FuenteGitHub(context.applicationContext) }
     // Si todavía no publicaste categorías (o no hay internet ni copia guardada): null = como vienen
@@ -147,6 +150,22 @@ fun App() {
                 CatalogoViewModel<Pelicula>(
                     pedirCategorias = { ordenarCategorias(Xtream.categoriasPeliculas(), curacion()?.peliculas) },
                     pedirContenido = Xtream::peliculas,
+                    pedirTodo = Xtream::todasLasPeliculas,
+                    // Seguir viendo: las películas que dejaste a la mitad
+                    seguirViendo = {
+                        progreso.recientes("pelicula_")
+                            .filter { (clave, _) -> progreso.posicion(clave) > 0 }
+                            .mapNotNull { (_, datos) ->
+                                runCatching { jsonLista.decodeFromString(Pelicula.serializer(), datos) }.getOrNull()
+                            }
+                    },
+                    favoritos = {
+                        favoritos.lista("pelicula_").mapNotNull {
+                            runCatching { jsonLista.decodeFromString(Pelicula.serializer(), it) }.getOrNull()
+                        }
+                    },
+                    nombreDe = { it.nombreLimpio },
+                    categoriaDe = { it.categoriaId },
                 )
             },
             nombreDe = { it.nombreLimpio },
@@ -157,7 +176,14 @@ fun App() {
 
         is Pantalla.Ficha -> PantallaFicha(
             pelicula = p.pelicula,
-            onVer = { desde -> pantalla = Pantalla.VerPelicula(p.pelicula, desde) },
+            onVer = { desde ->
+                // Para "Seguir viendo": recordar qué película es (nombre, póster…)
+                progreso.recordar(
+                    Progreso.clavePelicula(p.pelicula.id),
+                    jsonLista.encodeToString(Pelicula.serializer(), p.pelicula),
+                )
+                pantalla = Pantalla.VerPelicula(p.pelicula, desde)
+            },
             onVolver = { pantalla = Pantalla.Peliculas },
         )
 
@@ -175,6 +201,20 @@ fun App() {
                 CatalogoViewModel<Serie>(
                     pedirCategorias = { ordenarCategorias(Xtream.categoriasSeries(), curacion()?.series) },
                     pedirContenido = Xtream::series,
+                    pedirTodo = Xtream::todasLasSeries,
+                    // Seguir viendo: las series que miraste en los últimos 60 días
+                    seguirViendo = {
+                        progreso.recientes("serie_").mapNotNull { (_, datos) ->
+                            runCatching { jsonLista.decodeFromString(Serie.serializer(), datos) }.getOrNull()
+                        }
+                    },
+                    favoritos = {
+                        favoritos.lista("serie_").mapNotNull {
+                            runCatching { jsonLista.decodeFromString(Serie.serializer(), it) }.getOrNull()
+                        }
+                    },
+                    nombreDe = { it.nombreLimpio },
+                    categoriaDe = { it.categoriaId },
                 )
             },
             nombreDe = { it.nombreLimpio },
@@ -186,6 +226,7 @@ fun App() {
         is Pantalla.FichaDeSerie -> PantallaSerie(
             serie = p.serie,
             onVer = { episodios, indice, desde ->
+                progreso.recordar(Progreso.claveSerie(p.serie.id), jsonLista.encodeToString(Serie.serializer(), p.serie))
                 pantalla = Pantalla.VerEpisodio(p.serie, episodios, indice, desde)
             },
             onVolver = { pantalla = Pantalla.Series },

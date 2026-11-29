@@ -78,7 +78,8 @@ data class RespuestaGuia(
 @Serializable
 data class Pelicula(
     @SerialName("stream_id") val id: Int,
-    @SerialName("name") val nombre: String,
+    // Algunos proveedores mandan películas "sin nombre" (null): con un valor por defecto no se rompe
+    @SerialName("name") val nombre: String = "",
     @SerialName("stream_icon") val poster: String? = null,
     @SerialName("rating") val puntaje: String? = null,
     @SerialName("container_extension") val extension: String? = null,
@@ -97,9 +98,10 @@ fun sinPrefijoIdioma(nombre: String): String = nombre.replace(PREFIJO_IDIOMA, ""
 @Serializable
 data class Serie(
     @SerialName("series_id") val id: Int,
-    @SerialName("name") val nombre: String,
+    @SerialName("name") val nombre: String = "",
     @SerialName("cover") val poster: String? = null,
     @SerialName("rating") val puntaje: String? = null,
+    @SerialName("category_id") val categoriaId: String? = null,
 ) {
     val nombreLimpio: String
         get() = sinPrefijoIdioma(nombre)
@@ -190,6 +192,21 @@ interface XtreamApi {
         @Query("action") accion: String = "get_vod_streams",
     ): List<Pelicula>
 
+    // Sin category_id: TODAS las películas (para el buscador)
+    @GET("player_api.php")
+    suspend fun todasLasPeliculas(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("action") accion: String = "get_vod_streams",
+    ): List<Pelicula>
+
+    @GET("player_api.php")
+    suspend fun todasLasSeries(
+        @Query("username") usuario: String,
+        @Query("password") clave: String,
+        @Query("action") accion: String = "get_series",
+    ): List<Serie>
+
     // La ficha viene "a mano" (JsonElement): cada proveedor la arma un poco distinta.
     @GET("player_api.php")
     suspend fun infoPelicula(
@@ -247,11 +264,13 @@ object Xtream {
 
     private var config: Config? = null
     private var api: XtreamApi? = null
+    private var apiPaciente: XtreamApi? = null   // para pedidos grandes (todo el catálogo)
 
     /** Se llama al arrancar (con la config guardada) o después del login. */
     fun configurar(nueva: Config) {
         config = nueva
         api = crearApi(nueva.url)
+        apiPaciente = crearApi(nueva.url, httpPaciente)
     }
 
     /** "miservidor.com/" -> "https://miservidor.com" */
@@ -268,16 +287,23 @@ object Xtream {
         .callTimeout(20, TimeUnit.SECONDS)    // límite TOTAL del pedido, pase lo que pase
         .build()
 
-    private fun crearApi(url: String): XtreamApi =
+    // Todas las películas o series juntas pueden ser varios MB: a esas se les da más tiempo.
+    private val httpPaciente = http.newBuilder()
+        .readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(120, TimeUnit.SECONDS)
+        .build()
+
+    private fun crearApi(url: String, cliente: OkHttpClient = http): XtreamApi =
         Retrofit.Builder()
             .baseUrl(normalizar(url) + "/")
-            .client(http)
+            .client(cliente)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(XtreamApi::class.java)
 
     private fun cfg(): Config = checkNotNull(config) { "La app todavía no está configurada" }
     private fun api(): XtreamApi = checkNotNull(api) { "La app todavía no está configurada" }
+    private fun apiPaciente(): XtreamApi = checkNotNull(apiPaciente) { "La app todavía no está configurada" }
 
     /** Prueba datos de acceso SIN guardarlos. Se usa en la pantalla de configuración. */
     suspend fun probar(url: String, usuario: String, clave: String): InfoCuenta =
@@ -322,7 +348,10 @@ object Xtream {
             .filterNot { ADULTOS.containsMatchIn(it.nombre) }
 
     suspend fun peliculas(categoriaId: String): List<Pelicula> =
-        api().peliculas(cfg().usuario, cfg().clave, categoriaId)
+        api().peliculas(cfg().usuario, cfg().clave, categoriaId).filter { it.nombre.isNotBlank() }
+
+    suspend fun todasLasPeliculas(): List<Pelicula> =
+        apiPaciente().todasLasPeliculas(cfg().usuario, cfg().clave).filter { it.nombre.isNotBlank() }
 
     suspend fun fichaPelicula(id: Int): FichaPelicula =
         leerFicha(api().infoPelicula(cfg().usuario, cfg().clave, id))
@@ -340,7 +369,10 @@ object Xtream {
             .filterNot { ADULTOS.containsMatchIn(it.nombre) }
 
     suspend fun series(categoriaId: String): List<Serie> =
-        api().series(cfg().usuario, cfg().clave, categoriaId)
+        api().series(cfg().usuario, cfg().clave, categoriaId).filter { it.nombre.isNotBlank() }
+
+    suspend fun todasLasSeries(): List<Serie> =
+        apiPaciente().todasLasSeries(cfg().usuario, cfg().clave).filter { it.nombre.isNotBlank() }
 
     // Las fichas de series ya pedidas (al volver de ver un capítulo no hace falta pedirla otra vez)
     private val fichasSeries = mutableMapOf<Int, FichaSerie>()
