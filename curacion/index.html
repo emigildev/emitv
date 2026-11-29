@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1115">
   <title>EmiTV · Curación</title>
-    <link rel="stylesheet" href="estilos.css?v=10">
+    <link rel="stylesheet" href="estilos.css?v=11">
 </head>
 <body data-vista="lista">
 
@@ -36,8 +36,11 @@
       <h2>Catálogo</h2>
       <details id="agregar-youtube">
         <summary>▶ Agregar desde YouTube</summary>
-        <p class="ayuda">Pegá el enlace del vivo (o el ID del canal, que empieza con UC) y un nombre.</p>
-        <input type="text" id="campo-yt-enlace" class="campo" placeholder="https://www.youtube.com/watch?v=…  o  UC…">
+        <p class="ayuda">
+          Pegá el enlace del <b>canal</b> (youtube.com/@nombre): así la app busca sola el vivo de ese momento,
+          aunque cambie el enlace. También sirve el enlace de un video en vivo.
+        </p>
+        <input type="text" id="campo-yt-enlace" class="campo" placeholder="https://www.youtube.com/@eldoce  o  enlace del vivo">
         <input type="text" id="campo-yt-nombre" class="campo" placeholder="Nombre (ej: El Destape)">
         <div class="fila">
           <button id="boton-yt-simple">+ Simple</button>
@@ -200,8 +203,8 @@
         <input type="number" id="editar-posicion" class="campo" min="1">
       </label>
       <div id="editar-senal"></div>
-      <label class="campo-archivo">¿Cambió el enlace de YouTube? Pegá el nuevo
-        <input type="text" id="editar-youtube" class="campo" placeholder="https://www.youtube.com/watch?v=…">
+      <label class="campo-archivo">YouTube: pegá el canal (así busca el vivo solo) o un enlace de video nuevo
+        <input type="text" id="editar-youtube" class="campo" placeholder="https://www.youtube.com/@nombre  o  watch?v=…">
       </label>
       <label class="campo-archivo">O reemplazalo por otro canal de cualquier fuente
         <input type="search" id="editar-buscador" class="campo" placeholder="Buscar…">
@@ -222,7 +225,7 @@
   <!-- Mensaje flotante (aparece unos segundos) -->
   <div id="notificacion" role="status" hidden></div>
 
-    <script src="app.js?v=10"></script>
-    <script src="categorias.js?v=10"></script>
+    <script src="app.js?v=11"></script>
+    <script src="categorias.js?v=11"></script>
 </body>
 </html>

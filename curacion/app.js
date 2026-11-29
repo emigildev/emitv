@@ -63,10 +63,11 @@ function refDeItem(item) {
   return Number(item.id);
 }
 
-// Referencia de YouTube: { tipo: "youtube", canal: "UC…" } o { tipo: "youtube", video: "…" }.
+// Referencia de YouTube: { tipo: "youtube", canal: "UC…" o "@nombre", video: "…" } (uno o los dos).
+// Con canal, la app busca sola el vivo de ese momento; el video queda como plan B.
 // Lleva también el nombre, para poder mostrarla (comparar no lo usa).
 function refYoutube({ canal, video, nombre }) {
-  return { tipo: "youtube", ...(canal ? { canal } : { video }), nombre };
+  return { tipo: "youtube", ...(canal ? { canal } : {}), ...(video ? { video } : {}), nombre };
 }
 
 // Referencia de un canal tal como se muestra en el catálogo (del proveedor o de una M3U).
@@ -105,7 +106,9 @@ function describirRef(ref) {
     return {
       nombre: ref.nombre || "YouTube",
       logo: miniaturaYoutube(ref.video),
-      detalle: ref.canal ? `▶ YouTube · vivo del canal ${ref.canal}` : `▶ YouTube · video ${ref.video}`,
+      detalle: ref.canal
+        ? `▶ YouTube · busca solo el vivo de ${ref.canal}` + (ref.video ? ` (plan B: video ${ref.video})` : "")
+        : `▶ YouTube · video ${ref.video}`,
       falta: false,
     };
   }
@@ -346,7 +349,8 @@ function agregar(nombreLista, canal) {
     const { canal: idCanal, video, nombre } = canal.youtube;
     listas[nombreLista].push({
       tipo: "youtube",
-      ...(idCanal ? { canal: idCanal } : { video }),
+      ...(idCanal ? { canal: idCanal } : {}),
+      ...(video ? { video } : {}),
       nombre,
       ...(video ? { logo: miniaturaYoutube(video) } : {}),
       respaldos: [],
@@ -423,7 +427,8 @@ function ponerPrincipal(item, ref) {
     item.tipo = "youtube";
     delete item.canal;
     delete item.video;
-    if (ref.canal) item.canal = ref.canal; else item.video = ref.video;
+    if (ref.canal) item.canal = ref.canal;
+    if (ref.video) item.video = ref.video;
     item.logo = miniaturaYoutube(ref.video);
     delete item.id;
     delete item.original;
@@ -1557,6 +1562,9 @@ function leerYoutube(texto) {
   if (m) return { canal: m[1] };
   m = t.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);
   if (m) return { video: m[1] };
+  // El canal por su @nombre: youtube.com/@eldoce, youtube.com/@eldoce/live o directamente @eldoce
+  m = t.match(/(?:youtube\.com\/|^)(@[\w.-]+)/);
+  if (m) return { canal: m[1] };
   if (/^[\w-]{11}$/.test(t)) return { video: t };
   return null;
 }
@@ -1569,13 +1577,9 @@ function miniaturaYoutube(video) {
 function canalDelFormularioYoutube() {
   const estado = document.getElementById("estado-yt");
   const texto = document.getElementById("campo-yt-enlace").value;
-  if (/@[\w.-]+/.test(texto) && !leerYoutube(texto)) {
-    estado.textContent = "Los enlaces con @nombre no sirven: pegá el enlace del vivo, o el ID del canal (empieza con UC).";
-    return null;
-  }
   const datos = leerYoutube(texto);
   if (!datos) {
-    estado.textContent = "No reconozco ese enlace. Pegá el enlace del video en vivo, o el ID del canal (empieza con UC).";
+    estado.textContent = "No reconozco ese enlace. Pegá el del canal (youtube.com/@nombre) o el del video en vivo.";
     return null;
   }
   const nombre = document.getElementById("campo-yt-nombre").value.trim();
@@ -1686,7 +1690,14 @@ document.getElementById("editar-youtube").addEventListener("input", (evento) => 
   }
   estado.textContent = "";
   const item = listas[listaActiva][edicion.indice];
-  edicion.refNueva = refYoutube({ ...datos, nombre: item.nombre });
+  // Si ya era de YouTube, se completa lo que tenía: pegar el canal conserva el video como plan B,
+  // y pegar un video nuevo conserva el canal.
+  const anterior = item.tipo === "youtube" ? { canal: item.canal, video: item.video } : {};
+  edicion.refNueva = refYoutube({
+    canal: datos.canal ?? anterior.canal,
+    video: datos.video ?? (datos.canal ? anterior.video : undefined),
+    nombre: item.nombre,
+  });
   dibujarSenalEdicion();
 });
 

@@ -64,6 +64,7 @@ import com.emigildev.emitv.data.AhoraYDespues
 import com.emigildev.emitv.data.CanalEnLista
 import com.emigildev.emitv.data.Guia
 import com.emigildev.emitv.data.Senal
+import com.emigildev.emitv.data.VivoYoutube
 import com.emigildev.emitv.data.Xtream
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
@@ -378,8 +379,10 @@ fun Reproductor(
     // (y no está ya abierta, ni la lista de canales encima).
     LaunchedEffect(senalActual, ronda, fallaronTodas, listaAbierta, youtubeAbierto) {
         if (senalActual is Senal.DeYoutube && !fallaronTodas && !listaAbierta && !youtubeAbierto) {
+            // YouTube automático: si la señal es un canal, buscar cuál es su vivo de ahora (1 o 2 segundos)
+            val aVer = VivoYoutube.preparar(context, senalActual)
             youtubeAbierto = true
-            lanzadorYoutube.launch(YoutubeActivity.intent(context, senalActual, canal.nombre, numero, permitirLista))
+            lanzadorYoutube.launch(YoutubeActivity.intent(context, aVer, canal.nombre, numero, permitirLista))
         }
     }
 
@@ -476,7 +479,7 @@ fun Reproductor(
         // Si la señal actual es de YouTube, se ve en su propia pantalla. Acá, un aviso.
         if (esYoutube) {
             Text(
-                "▶ ${canal.nombre} se ve con YouTube",
+                "▶ Buscando ${canal.nombre} en YouTube…",
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.White,
                 modifier = Modifier.align(Alignment.Center),
