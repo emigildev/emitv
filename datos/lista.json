@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-29T15:47:38.559Z",
+  "actualizado": "2026-11-29T19:14:55.466Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -96,9 +96,10 @@
     },
     {
       "tipo": "youtube",
-      "video": "9WaixaxSzIY",
       "nombre": "Canal 10",
-      "logo": "https://i.ytimg.com/vi/9WaixaxSzIY/hqdefault.jpg"
+      "logo": "https://i.ytimg.com/vi/9WaixaxSzIY/hqdefault.jpg",
+      "canal": "UCUzonpa3XKurQVycdMY70XQ",
+      "video": "9WaixaxSzIY"
     },
     {
       "tipo": "xtream",
@@ -122,9 +123,10 @@
     },
     {
       "tipo": "youtube",
-      "video": "nndzeKDSjuc",
       "nombre": "El Doce",
-      "logo": "https://i.ytimg.com/vi/nndzeKDSjuc/hqdefault.jpg"
+      "logo": "https://i.ytimg.com/vi/nndzeKDSjuc/hqdefault.jpg",
+      "canal": "@eldoce",
+      "video": "nndzeKDSjuc"
     },
     {
       "tipo": "xtream",
@@ -173,7 +175,15 @@
       "tipo": "youtube",
       "nombre": "El Destape",
       "logo": "https://i.ytimg.com/vi/4-9BvD4kBTc/hqdefault.jpg",
-      "video": "4-9BvD4kBTc"
+      "canal": "UC5wAqJ9NF0fpGH9dVf3h6HA",
+      "video": "4-9BvD4kBTc",
+      "respaldos": [
+        {
+          "tipo": "youtube",
+          "video": "4-9BvD4kBTc",
+          "nombre": "El Destape"
+        }
+      ]
     },
     {
       "tipo": "xtream",
