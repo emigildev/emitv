@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-29T06:53:55.967Z",
+  "actualizado": "2026-11-29T15:47:38.559Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -1114,7 +1114,7 @@
       "tipo": "m3u",
       "fuente": "iptv-org",
       "clave": "Cinecanal.us@South",
-      "nombre": "Cinecanal South",
+      "nombre": "Cinecanal",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/CinecanalLA.png/960px-CinecanalLA.png",
       "respaldos": [
         383353,
@@ -1125,13 +1125,13 @@
     {
       "tipo": "xtream",
       "id": 364372,
-      "nombre": "E Entretainment FHD",
+      "nombre": "E Entretainment",
       "original": "E! Entretainment FHD"
     },
     {
       "tipo": "xtream",
       "id": 355163,
-      "nombre": "Caras TV AR",
+      "nombre": "Caras TV",
       "original": "Caras TV | AR",
       "respaldos": [
         {
@@ -1144,7 +1144,7 @@
     {
       "tipo": "xtream",
       "id": 355234,
-      "nombre": "Uni Teve AR",
+      "nombre": "Uni Teve",
       "original": "Uni Teve | AR",
       "respaldos": [
         {
@@ -1157,7 +1157,7 @@
     {
       "tipo": "xtream",
       "id": 355235,
-      "nombre": "UNIRIO AR",
+      "nombre": "UNIRIO",
       "original": "UNIRIO | AR",
       "respaldos": [
         {
@@ -1170,19 +1170,19 @@
     {
       "tipo": "xtream",
       "id": 355236,
-      "nombre": "UNLP TV AR",
+      "nombre": "UNLP TV",
       "original": "UNLP TV | AR"
     },
     {
       "tipo": "xtream",
       "id": 355248,
-      "nombre": "Retroclub AR",
+      "nombre": "Retroclub",
       "original": "Retroclub | AR"
     },
     {
       "tipo": "xtream",
       "id": 355247,
-      "nombre": "Retro Plus TV Señal 2 CL",
+      "nombre": "Retro Plus TV",
       "original": "Retro Plus TV Señal 2 | CL"
     },
     {
@@ -1194,7 +1194,7 @@
     {
       "tipo": "xtream",
       "id": 355257,
-      "nombre": "PRIDEtv Latam CL",
+      "nombre": "PRIDEtv Latam",
       "original": "PRIDEtv Latam | CL"
     },
     {
@@ -1347,6 +1347,12 @@
       "respaldos": [
         379540
       ]
+    },
+    {
+      "tipo": "xtream",
+      "id": 364382,
+      "nombre": "NAT Geo",
+      "original": "NAT Geo HD"
     },
     {
       "tipo": "xtream",
@@ -1632,7 +1638,7 @@
     {
       "tipo": "xtream",
       "id": 377924,
-      "nombre": "STUDIO UNIVERSAL ᴴᴰ",
+      "nombre": "STUDIO UNIVERSAL",
       "original": "STUDIO UNIVERSAL ᴴᴰ",
       "respaldos": [
         330126
@@ -1653,7 +1659,7 @@
     {
       "tipo": "xtream",
       "id": 330124,
-      "nombre": "CINE STUDIO CHANEL FHD",
+      "nombre": "CINE STUDIO CHANEL",
       "original": "CINE | STUDIO CHANEL FHD"
     },
     {
@@ -1664,14 +1670,8 @@
     },
     {
       "tipo": "xtream",
-      "id": 364382,
-      "nombre": "NAT Geo HD",
-      "original": "NAT Geo HD"
-    },
-    {
-      "tipo": "xtream",
       "id": 364375,
-      "nombre": "HGTV HD",
+      "nombre": "HGTV",
       "original": "HGTV HD"
     }
   ]
