@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-11-29T20:58:59.046Z",
+  "actualizado": "2026-11-30T13:27:23.436Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -1670,11 +1670,11 @@
     },
     {
       "tipo": "xtream",
-      "id": 364551,
+      "id": 358911,
       "nombre": "24/7 Los Simpson",
-      "original": "24/7 Los Simpson",
+      "original": "24/7 LOS Simpson HD",
       "respaldos": [
-        358911,
+        364551,
         358906,
         358914,
         386343,
@@ -1683,11 +1683,13 @@
     },
     {
       "tipo": "xtream",
-      "id": 386328,
+      "id": 386600,
       "nombre": "24/7 Alf",
-      "original": "24/7 Alf",
+      "original": "24/7 | ALF",
       "respaldos": [
-        386622
+        386328,
+        386622,
+        386575
       ]
     },
     {
