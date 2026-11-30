@@ -15,6 +15,8 @@ import com.emigildev.emitv.ui.theme.EmiTVTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // El tema muestra el logo mientras la app arranca; ya arrancó: fondo negro para todo lo demás
+        window.setBackgroundDrawableResource(android.R.color.black)
         setContent {
             // Siempre oscuro: es lo natural en una TV y los textos están pensados para eso.
             EmiTVTheme(isInDarkTheme = true) {

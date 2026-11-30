@@ -1,0 +1,9 @@
+<resources>
+
+    <!-- Android 12 o más nuevo: la pantalla de arranque la arma el sistema con un color y un ícono -->
+    <style name="Theme.EmiTV" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@drawable/fondo_arranque</item>
+        <item name="android:windowSplashScreenBackground">@color/emitv_fondo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los colores de EmiTV (sacados del logo) -->
+<resources>
+    <color name="emitv_fondo">#FF0C1634</color>
+    <color name="emitv_verde">#FF60CDA3</color>
+    <color name="emitv_azul">#FF1E88E5</color>
+</resources>

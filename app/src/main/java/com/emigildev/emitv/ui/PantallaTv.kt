@@ -98,7 +98,7 @@ fun PantallaTv(
     onMenu: (() -> Unit)? = null,     // modo Completo: Atrás abre el menú. En Simple (null), Atrás sale.
 ) {
     when (val c = vm.canales) {
-        Carga.Cargando -> Mensaje("Cargando canales…")
+        Carga.Cargando -> PantallaInicio("Cargando canales…")
         is Carga.Error -> Mensaje("No se pudo conectar:\n${c.mensaje}")
         is Carga.Listo -> {
             val canal = vm.canalActual
