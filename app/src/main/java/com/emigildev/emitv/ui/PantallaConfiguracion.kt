@@ -1,6 +1,21 @@
 package com.emigildev.emitv.ui
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import com.emigildev.emitv.data.FuenteGitHub
+import com.emigildev.emitv.data.ServidorConfiguracion
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,41 +73,81 @@ fun PantallaConfiguracion(onListo: (Config) -> Unit) {
         mensaje = null
         scope.launch {
             try {
-                val cuenta = Xtream.probar(url, usuario.trim(), clave)
-                if (cuenta.auth == 1) {
-                    onListo(Config(Xtream.normalizar(url), usuario.trim(), clave, modo))
-                } else {
-                    mensaje = "Usuario o contraseña incorrectos"
-                }
-            } catch (e: java.net.UnknownHostException) {
-                mensaje = "No se encontró el servidor. Revisá que esté bien escrito."
-            } catch (e: java.io.InterruptedIOException) {
-                mensaje = "El servidor no responde. Probá de nuevo en un rato."
-            } catch (e: kotlinx.serialization.SerializationException) {
-                mensaje = "Esa dirección no parece ser un servicio IPTV. Revisá el servidor."
-            } catch (e: retrofit2.HttpException) {
-                mensaje = when (e.code()) {
-                    401, 403, 404 -> "No se pudo iniciar sesión. Revisá el usuario y la contraseña."
-                    else -> "El servidor respondió con un error (${e.code()}). Probá de nuevo."
-                }
-            } catch (e: Exception) {
-                mensaje = "No se pudo conectar: ${e.message?.take(120) ?: e}"
+                val error = probarCuenta(url, usuario.trim(), clave)
+                if (error == null) onListo(Config(Xtream.normalizar(url), usuario.trim(), clave, modo))
+                else mensaje = error
             } finally {
                 probando = false   // ← siempre, salga bien o mal
             }
         }
     }
 
+    // ---------- Configurar desde el celular ----------
+    // La tele "atiende" una página en la red de tu casa mientras esté esta pantalla.
+    val context = LocalContext.current
+    var direccion by remember { mutableStateOf<String?>(null) }
+    val servidorLocal = remember {
+        ServidorConfiguracion(
+            probar = { c -> probarCuenta(c.url, c.usuario, c.clave) },
+            alTerminar = onListo,
+        )
+    }
+    DisposableEffect(servidorLocal) {
+        onDispose { servidorLocal.cerrar() }   // al salir de esta pantalla, se cierra la "puerta"
+    }
+    LaunchedEffect(servidorLocal) {
+        servidorLocal.atender { direccion = it }
+    }
+    // Si en la página de curación publicaste el servidor, se sugiere solo (en la tele y en el celular)
+    LaunchedEffect(Unit) {
+        val sugerido = runCatching { FuenteGitHub(context.applicationContext).obtenerConfig().servidor }
+            .getOrNull()?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        servidorLocal.servidorSugerido = sugerido
+        if (url.isBlank()) url = sugerido
+    }
+    val qr = remember(direccion) { direccion?.let { codigoQr(it) } }
+
     Row(
         Modifier.fillMaxSize().padding(48.dp),
         horizontalArrangement = Arrangement.spacedBy(48.dp),
     ) {
-        // ---------- Izquierda: bienvenida y modo ----------
+        // ---------- Izquierda: bienvenida y QR ----------
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Bienvenido a EmiTV", style = MaterialTheme.typography.headlineMedium)
             Text("Configurá este dispositivo una sola vez.", style = MaterialTheme.typography.bodyLarge)
-            Spacer(Modifier.height(16.dp))
-            Text("Modo de uso", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(8.dp))
+            Text("Desde el celular (más fácil)", style = MaterialTheme.typography.titleMedium)
+            if (qr != null) {
+                Image(
+                    bitmap = qr,
+                    contentDescription = "Código QR para configurar desde el celular",
+                    modifier = Modifier
+                        .size(220.dp)
+                        .background(Color.White, RoundedCornerShape(12.dp))
+                        .padding(10.dp),
+                )
+                Text(
+                    "Escaneá el código con la cámara del celular. El celular tiene que estar " +
+                        "conectado al mismo Wi-Fi que la tele.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text("O entrá a: ${direccion.orEmpty()}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            } else {
+                Text(
+                    "Para usar el celular, la tele tiene que estar conectada a la red de tu casa.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray,
+                )
+            }
+        }
+
+        // ---------- Derecha: con el control ----------
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("O con el control", style = MaterialTheme.typography.titleMedium)
+            Text("Modo de uso", style = MaterialTheme.typography.titleSmall)
             ListItem(
                 selected = modo == Modo.SIMPLE,
                 onClick = { modo = Modo.SIMPLE },
@@ -105,14 +160,7 @@ fun PantallaConfiguracion(onListo: (Config) -> Unit) {
                 headlineContent = { Text("Completo") },
                 supportingContent = { Text("TV en vivo, películas y series") },
             )
-        }
-
-        // ---------- Derecha: datos del servicio ----------
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text("Datos del servicio", style = MaterialTheme.typography.titleMedium)
+            Text("Datos del servicio", style = MaterialTheme.typography.titleSmall)
             Campo("Servidor (ej: miservidor.com)", url, { url = it }, KeyboardType.Uri)
             Campo("Usuario", usuario, { usuario = it }, KeyboardType.Text)
             Campo("Contraseña", clave, { clave = it }, KeyboardType.Password, oculto = !verClave)
@@ -153,4 +201,37 @@ private fun Campo(
         ),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+/** Prueba los datos de acceso. Devuelve un mensaje para mostrar si algo falla, o null si anduvieron. */
+suspend fun probarCuenta(url: String, usuario: String, clave: String): String? =
+    try {
+        val cuenta = Xtream.probar(url, usuario, clave)
+        if (cuenta.auth == 1) null else "Usuario o contraseña incorrectos"
+    } catch (e: java.net.UnknownHostException) {
+        "No se encontró el servidor. Revisá que esté bien escrito."
+    } catch (e: java.io.InterruptedIOException) {
+        "El servidor no responde. Probá de nuevo en un rato."
+    } catch (e: kotlinx.serialization.SerializationException) {
+        "Esa dirección no parece ser un servicio IPTV. Revisá el servidor."
+    } catch (e: retrofit2.HttpException) {
+        when (e.code()) {
+            401, 403, 404 -> "No se pudo iniciar sesión. Revisá el usuario y la contraseña."
+            else -> "El servidor respondió con un error (${e.code()}). Probá de nuevo."
+        }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        "No se pudo conectar: ${e.message?.take(120) ?: e}"
+    }
+
+/** Dibuja un código QR con el texto (en blanco y negro). */
+private fun codigoQr(texto: String, tamano: Int = 512): ImageBitmap {
+    val matriz = QRCodeWriter().encode(
+        texto, BarcodeFormat.QR_CODE, tamano, tamano,
+        mapOf(EncodeHintType.MARGIN to 0),
+    )
+    val pixeles = IntArray(tamano * tamano) { i ->
+        if (matriz[i % tamano, i / tamano]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+    }
+    return Bitmap.createBitmap(pixeles, tamano, tamano, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
