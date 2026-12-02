@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-02T18:46:36.377Z",
+  "actualizado": "2026-12-02T21:14:14.114Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -103,11 +103,11 @@
     },
     {
       "tipo": "xtream",
-      "id": 130643,
+      "id": 130642,
       "nombre": "Telefe",
-      "original": "AR | Telefe 2",
+      "original": "AR | Telefe 1",
       "respaldos": [
-        130642,
+        130643,
         130644,
         {
           "tipo": "m3u",
