@@ -15,7 +15,9 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -71,11 +73,20 @@ class YoutubeActivity : ComponentActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false   // que arranque solo, con sonido
+            // Esta WebView solo abre NUESTRA página del reproductor (y el reproductor oficial de YouTube).
+            // La "Navegación segura" de Google la marcó por error como peligrosa y mostraba una advertencia
+            // en lugar del canal: para esta pantalla se desactiva ese chequeo.
+            settings.safeBrowsingEnabled = false
             setBackgroundColor(Color.BLACK)
             // El foco y las teclas los maneja esta pantalla, no la página
             isFocusable = false
             descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
             webChromeClient = WebChromeClient()
+            // Y, ya que no hay chequeo: la pantalla nunca se va a otra página que no sea la nuestra
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(vista: WebView, pedido: WebResourceRequest): Boolean =
+                    pedido.isForMainFrame && !pedido.url.toString().startsWith(URL_REPRODUCTOR)   // true = no la abre
+            }
             // Los avisos de JavaScript llegan en otro hilo: runOnUiThread los pasa al principal
             addJavascriptInterface(PuenteYoutube { evento, dato -> runOnUiThread { alAviso(evento, dato) } }, "EmiTV")
         }
