@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-02T21:14:14.114Z",
+  "actualizado": "2026-12-02T21:15:19.853Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -299,42 +299,12 @@
     },
     {
       "tipo": "xtream",
-      "id": 359415,
-      "nombre": "Western Channel",
-      "original": "Western Channel ⁽ᴴᴰ⁾"
-    },
-    {
-      "tipo": "xtream",
-      "id": 359422,
-      "nombre": "Cine Puntoz Western",
-      "original": "Cine Puntoz Western ⁽ᴴᴰ⁾"
-    },
-    {
-      "tipo": "xtream",
       "id": 366221,
       "nombre": "Azteca 7",
       "original": "Mx: Azteca 7 1080p",
       "respaldos": [
         366222
       ]
-    },
-    {
-      "tipo": "xtream",
-      "id": 392481,
-      "nombre": "BOX01",
-      "original": "BOX01 |"
-    },
-    {
-      "tipo": "xtream",
-      "id": 392482,
-      "nombre": "BOX02",
-      "original": "BOX02|"
-    },
-    {
-      "tipo": "xtream",
-      "id": 392483,
-      "nombre": "BOX03",
-      "original": "BOX03"
     },
     {
       "tipo": "xtream",
