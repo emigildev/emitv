@@ -4,8 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f1115">
+  <!-- Página privada de herramientas: que los buscadores no la indexen -->
+  <meta name="robots" content="noindex, nofollow">
   <title>EmiTV · Curación</title>
-    <link rel="stylesheet" href="estilos.css?v=11">
+    <link rel="stylesheet" href="estilos.css?v=12">
 </head>
 <body data-vista="lista">
 
@@ -136,10 +138,10 @@
       </div>
 
       <div class="tarjeta">
-        <h2>GitHub</h2>
+        <h2>Publicación</h2>
         <p class="ayuda">El token se guarda solo en este navegador.</p>
         <div class="fila">
-          <input type="password" id="campo-token" class="campo" autocomplete="off">
+          <input type="text" id="campo-token" class="campo oculto" autocomplete="off" spellcheck="false" autocapitalize="off">
           <button id="boton-guardar-token">Guardar</button>
           <button id="boton-olvidar-token">Olvidar</button>
         </div>
@@ -225,7 +227,7 @@
   <!-- Mensaje flotante (aparece unos segundos) -->
   <div id="notificacion" role="status" hidden></div>
 
-    <script src="app.js?v=11"></script>
-    <script src="categorias.js?v=11"></script>
+    <script src="app.js?v=12"></script>
+    <script src="categorias.js?v=12"></script>
 </body>
 </html>

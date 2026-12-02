@@ -1083,7 +1083,7 @@ function mostrarEstadoGitHub(texto) {
 
 function mostrarEstadoToken() {
   campoToken.value = "";
-  campoToken.placeholder = token() ? "Token guardado en este navegador ✓" : "Pegá acá tu token de GitHub";
+  campoToken.placeholder = token() ? "Token guardado en este navegador ✓" : "Pegá acá tu token";
 }
 
 // Llama a la API de GitHub para un archivo (o carpeta) del repo. Lanza un error con .estado si falla.

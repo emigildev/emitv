@@ -493,3 +493,6 @@ button.con-respaldos { border-color: var(--acento); color: var(--acento); }
 @media (min-width: 900px) {
   #lista-categorias-vod .acciones { flex-basis: auto; }   /* en la PC, todo en un renglón */
 }
+
+/* El token se escribe "con puntitos", sin ser un campo de contraseña */
+input.oculto { -webkit-text-security: disc; text-security: disc; }
