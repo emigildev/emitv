@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-11T23:56:09.389Z",
+  "actualizado": "2026-12-12T00:22:20.243Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -536,11 +536,13 @@
       "original": "Cine: GRJNGO"
     },
     {
-      "tipo": "xtream",
-      "id": 364377,
+      "tipo": "m3u",
       "nombre": "History Channel",
-      "original": "HISTORY ʜᴅ",
+      "fuente": "iptv-org",
+      "clave": "HistoryLatinAmerica.us@South",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/History_%282021%29.svg/500px-History_%282021%29.svg.png",
       "respaldos": [
+        364377,
         379533,
         379534
       ]
