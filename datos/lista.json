@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-12T00:22:20.243Z",
+  "actualizado": "2026-12-12T00:25:22.604Z",
   "fuentes": {
     "iptv-org": "https://iptv-org.github.io/iptv/countries/ar.m3u",
     "ariptv": "https://radiosargentina.com.ar/TVAR.m3u"
@@ -2076,11 +2076,16 @@
     },
     {
       "tipo": "xtream",
-      "id": 377905,
       "nombre": "STAR CHANNEL",
-      "original": "STAR CHANNEL",
+      "id": 330115,
+      "original": "STAR CHANNEL SUR",
       "respaldos": [
-        330115,
+        377905,
+        {
+          "tipo": "m3u",
+          "fuente": "iptv-org",
+          "clave": "StarChannelLatinAmerica.us@South"
+        },
         330116,
         383387
       ]
